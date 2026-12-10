@@ -11,6 +11,7 @@ import { InsightsPage } from './pages/Insights';
 import { PlatformPage } from './pages/Platform';
 import { SketchReviewPage } from './pages/SketchReview';
 import { SketchesPage } from './pages/Sketches';
+import { TransformPage } from './pages/Transform';
 import { UsersPage } from './pages/Users';
 import { Spinner } from './ui';
 
@@ -63,6 +64,14 @@ export function App() {
             element={
               <Protected roles={['admin', 'editor', 'viewer']}>
                 <InsightsPage />
+              </Protected>
+            }
+          />
+          <Route
+            path="/diagrams/:id/transform"
+            element={
+              <Protected roles={['admin', 'editor', 'viewer']}>
+                <TransformPage />
               </Protected>
             }
           />

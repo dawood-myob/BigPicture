@@ -6,6 +6,7 @@ import { canWrite, type DiagramSummary } from '../lib/types';
 import { useResource } from '../lib/useResource';
 import { useAuth } from '../auth';
 import { Badge, Button, Card, ErrorText, Field, Input, Select, Spinner } from '../ui';
+import { ImportCard } from './ImportCard';
 
 const statusTone = { draft: 'slate', in_review: 'amber', approved: 'green' } as const;
 
@@ -74,6 +75,7 @@ export function DiagramListPage() {
           </form>
         </Card>
       )}
+      {writable && <ImportCard />}
       {!diagrams ? (
         <Spinner />
       ) : diagrams.length === 0 ? (

@@ -160,6 +160,32 @@ try {
     'diagram is listed',
     list.body.diagrams?.some((d) => d.id === created.body.diagram?.id),
   );
+
+  const diagramId = created.body.diagram?.id;
+  const pdf = await fetch(`${BASE}/api/diagrams/${diagramId}/export?format=pdf`, {
+    headers: { cookie: admin.cookie },
+  });
+  const pdfBytes = Buffer.from(await pdf.arrayBuffer());
+  check(
+    'PDF export works from the built image',
+    pdf.status === 200 && pdfBytes.subarray(0, 5).toString() === '%PDF-',
+    String(pdf.status),
+  );
+  const svg = await admin.call('GET', `/api/diagrams/${diagramId}/export?format=svg`);
+  check('SVG export works', svg.status === 200 && String(svg.body).startsWith('<svg'));
+  const imported = await admin.call('POST', '/api/diagrams/import', {
+    format: 'mermaid',
+    content: 'flowchart TD\n  A[Start] --> B{Ok?}\n  B -->|yes| C[Done]',
+  });
+  check('Mermaid import creates a diagram', imported.status === 201, JSON.stringify(imported.body));
+  const converted = await admin.call('POST', `/api/diagrams/${diagramId}/transform`, {
+    target: 'bpmn',
+  });
+  check(
+    'conversion returns an unsaved proposal',
+    converted.status === 200 && converted.body.proposal?.diagram?.kind === 'bpmn',
+    JSON.stringify(converted.body).slice(0, 200),
+  );
 } finally {
   fake.close();
 }

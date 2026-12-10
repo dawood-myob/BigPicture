@@ -17,6 +17,8 @@ const createBody = z.object({
   title: z.string().min(1).max(300),
   kind: z.enum(DIAGRAM_KINDS).optional(),
   model: z.unknown().optional(),
+  // Set when the model came from an AI conversion the user reviewed.
+  origin: z.enum(['ai']).optional(),
 });
 const saveBody = z.object({ model: z.unknown(), baseVersion: z.number().int().positive() });
 const patchBody = z.object({
@@ -57,6 +59,9 @@ export function diagramRoutes(app: FastifyInstance): void {
       title: body.title,
       ...(body.kind ? { kind: body.kind } : {}),
       ...(body.model ? { model: body.model } : {}),
+      ...(body.origin === 'ai'
+        ? { versionKind: 'ai' as const, label: 'Created from an AI conversion' }
+        : {}),
     });
     void reply.code(201);
     return { diagram: toDiagramDto(row) };

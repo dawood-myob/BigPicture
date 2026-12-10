@@ -15,6 +15,7 @@ import { api } from '../lib/api';
 import { useResource } from '../lib/useResource';
 import { canWrite, type DiagramDto } from '../lib/types';
 import { Button, ErrorText, Spinner } from '../ui';
+import { ExportMenu } from '../editor/ExportMenu';
 import { Inspector } from '../editor/Inspector';
 import { nodeTypes } from '../editor/nodes';
 import { useDiagramEditor } from '../editor/useDiagramEditor';
@@ -116,6 +117,15 @@ function EditorInner({
         <Button variant="ghost" onClick={() => void fitView({ padding: 0.2, duration: 200 })}>
           Fit view
         </Button>
+        <ExportMenu diagram={ed.diagram} diagramId={dto.id} />
+        {!readOnly && (
+          <Link
+            to={`/diagrams/${dto.id}/transform`}
+            className="rounded-md px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          >
+            Convert
+          </Link>
+        )}
         <Link
           to={`/diagrams/${dto.id}/insights`}
           className="rounded-md px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"

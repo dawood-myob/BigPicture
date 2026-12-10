@@ -80,9 +80,23 @@ Open a diagram and choose **Docs & assistant**.
 - **Design assistant** (everyone who can read the diagram): explain, find gaps, simplify, suggest improvements, or free questions. Conversations are private per user and diagram, answers say which model wrote them and whether the diagram has changed since, and the assistant cannot modify the diagram.
 - Diagram content is passed to the model as delimited data with instructions to ignore any instructions inside it; labels cannot close the data block. Generated Markdown is escaped and rendered without raw HTML.
 
+### What Phase 5 provides
+
+**Export** (editor toolbar, or `GET /api/diagrams/:id/export?format=…`): SVG, PNG, PDF, Mermaid, PlantUML, draw.io and a Markdown summary.
+
+- SVG, PNG, Mermaid, PlantUML, draw.io and Markdown are produced in the browser from the diagram as it is on screen (including unsaved edits). **PNG is rasterised in the browser** from the SVG, so the server needs no native image libraries (this avoids `sharp`/libvips). **PDF is produced by the server** (`pdfkit`, MIT) from the saved version. The API cannot return PNG.
+- Downloads are sent with `nosniff`, a sandboxing CSP and a sanitised file name, and exports are recorded in the audit log.
+- Labels are always escaped, so a node label cannot inject markup into an SVG, draw.io file or Markdown.
+
+**Import** (Diagrams page, or `POST /api/diagrams/import`): Mermaid flowcharts, PlantUML component-style diagrams and **uncompressed** draw.io files (draw.io: File > Properties > untick _Compressed_). Imports create a new diagram with an `import` version and report anything that was skipped. Limits: 2 MB, flowchart-only Mermaid (no sequence or class diagrams), no PlantUML sequence/class syntax, no compressed draw.io, no XML entity expansion.
+
+**Round trips** (covered by tests): labels, connections, directions and groups survive Mermaid, PlantUML and draw.io. draw.io also keeps positions, sizes, nesting and node types. Mermaid and PlantUML do not carry coordinates, so imports are auto-laid-out.
+
+**Convert** (editor toolbar, `POST /api/diagrams/:id/transform`): flowchart-to-BPMN, architecture-to-C4 or to a plain flowchart, done by the configured AI provider. The result is **only a proposal**: it is shown next to the original and nothing is saved until you choose _Create diagram_, which creates a new diagram marked as an AI draft, with an open question saying so plus the model's own doubts. The original is never changed.
+
 ### End-to-end smoke test
 
-`scripts/smoke.mjs` drives a running instance (for example `docker compose up -d --wait app`) with a fake OpenAI-compatible server: sign-in, company, AI settings, upload, review, confirm. Start the app with `AI_ALLOW_PRIVATE_ENDPOINTS=true`, then:
+`scripts/smoke.mjs` drives a running instance (for example `docker compose up -d --wait app`) with a fake OpenAI-compatible server: sign-in, company, AI settings, upload, review, confirm, export (PDF and SVG), import and conversion. Start the app with `AI_ALLOW_PRIVATE_ENDPOINTS=true`, then:
 
 ```sh
 BASE_URL=http://localhost:3000 node scripts/smoke.mjs

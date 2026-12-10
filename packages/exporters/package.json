@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./pdf": "./src/pdf.ts"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -12,6 +13,11 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@types/pdfkit": "^0.17.7",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@bigpicture/diagram-model": "workspace:*",
+    "pdfkit": "^0.21.0"
   }
 }

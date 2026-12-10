@@ -11,6 +11,7 @@ import type { AppContext } from './context.js';
 import { HttpError } from './lib/errors.js';
 import { CSRF_HEADER, CSRF_VALUE, SESSION_COOKIE } from './lib/http.js';
 import { aiRoutes } from './modules/ai/routes.js';
+import { convertRoutes } from './modules/convert/routes.js';
 import { diagramRoutes } from './modules/diagrams/routes.js';
 import { insightRoutes } from './modules/insights/routes.js';
 import { sketchRoutes } from './modules/sketches/routes.js';
@@ -105,6 +106,7 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
   diagramRoutes(app);
   aiRoutes(app);
   insightRoutes(app);
+  convertRoutes(app);
   sketchRoutes(app);
 
   await startSketchWorker(ctx);
