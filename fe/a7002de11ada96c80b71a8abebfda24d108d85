@@ -1,0 +1,21 @@
+apps/web/src/pages/AiSettings.tsx
+  s_61d9280178ed2b::t_84953400af3896 132-137
+packages/llm/src/models.ts
+  s_61d9280178ed2b::t_30d56e1da0dfc4 35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fea7002de11ada96c80b71a8abebfda24d108d85",
+  "prompts": {},
+  "sessions": {
+    "s_61d9280178ed2b": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "s_61d9280178ed2b",
+        "model": "unknown"
+      },
+      "human_author": "dawood-myob <dawood.ali@myob.com>"
+    }
+  }
+}
