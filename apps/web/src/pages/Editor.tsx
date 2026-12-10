@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import {
   Background,
   Controls,
@@ -116,6 +116,12 @@ function EditorInner({
         <Button variant="ghost" onClick={() => void fitView({ padding: 0.2, duration: 200 })}>
           Fit view
         </Button>
+        <Link
+          to={`/diagrams/${dto.id}/insights`}
+          className="rounded-md px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        >
+          Docs & assistant
+        </Link>
         <span
           role="status"
           aria-live="polite"

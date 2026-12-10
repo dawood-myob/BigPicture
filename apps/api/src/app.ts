@@ -12,6 +12,7 @@ import { HttpError } from './lib/errors.js';
 import { CSRF_HEADER, CSRF_VALUE, SESSION_COOKIE } from './lib/http.js';
 import { aiRoutes } from './modules/ai/routes.js';
 import { diagramRoutes } from './modules/diagrams/routes.js';
+import { insightRoutes } from './modules/insights/routes.js';
 import { sketchRoutes } from './modules/sketches/routes.js';
 import { startSketchWorker } from './modules/sketches/service.js';
 import { userRoutes } from './modules/users/routes.js';
@@ -103,6 +104,7 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
   userRoutes(app);
   diagramRoutes(app);
   aiRoutes(app);
+  insightRoutes(app);
   sketchRoutes(app);
 
   await startSketchWorker(ctx);

@@ -2,7 +2,7 @@
 
 AI-powered web app that turns hand-drawn sketches, whiteboard photos and existing diagrams into professional, editable diagrams plus generated documentation. See [Idea.md](Idea.md) for the product vision.
 
-> Status: **Phase 3 (sketch to diagram)** on top of Phases 1-2. Later phases are listed in the project brief.
+> Status: **Phase 4 (documentation and design assistant)** on top of Phases 1-3. Later phases are listed in the project brief.
 
 ## Repository layout
 
@@ -71,6 +71,15 @@ ADMIN_PASSWORD='Platform-Secret-123' SEED_DEMO=true pnpm dev
 - **Ambiguity review** (`/sketches/:id`): the original, a read-only preview of the proposed diagram and a list of everything the AI was unsure about. For each item the user confirms, corrects the label or removes it. The diagram can only be created once every item is answered, and it is stored as an AI-created version.
 - Tests use recorded-style model responses in `apps/api/test/fixtures`. **These were written by hand to match the sample sketches; they are not live captures from a real model.** Sample sketches are in `samples/sketches` (regenerate with `samples/generate-sketches.ps1`).
 
+### What Phase 4 provides
+
+Open a diagram and choose **Docs & assistant**.
+
+- **Documentation** (editors and admins): generates executive summary, functional description, assumptions, risks and recommendations as Markdown, stored per diagram (latest 10) and downloadable as `.md`. Documents are marked out of date once the diagram changes.
+- **Not presenting guesses as facts:** the model is told to describe only what is drawn, and to put anything it infers into assumptions, risks or recommendations marked _Inferred, not confirmed_. Each document opens with an AI-generated-draft banner naming the diagram version, provider, model and date, ends with a Sources section, and includes **checks computed from the diagram without AI** (unconnected nodes, dead ends, unlabelled decision branches, duplicate labels, low-confidence or unconfirmed items). References to elements that do not exist are dropped, and a warning is added if a large diagram had to be truncated.
+- **Design assistant** (everyone who can read the diagram): explain, find gaps, simplify, suggest improvements, or free questions. Conversations are private per user and diagram, answers say which model wrote them and whether the diagram has changed since, and the assistant cannot modify the diagram.
+- Diagram content is passed to the model as delimited data with instructions to ignore any instructions inside it; labels cannot close the data block. Generated Markdown is escaped and rendered without raw HTML.
+
 ### End-to-end smoke test
 
 `scripts/smoke.mjs` drives a running instance (for example `docker compose up -d --wait app`) with a fake OpenAI-compatible server: sign-in, company, AI settings, upload, review, confirm. Start the app with `AI_ALLOW_PRIVATE_ENDPOINTS=true`, then:
@@ -80,6 +89,8 @@ BASE_URL=http://localhost:3000 node scripts/smoke.mjs
 ```
 
 ## Deployment (bigpicture.appitome.au)
+
+**Step-by-step instructions are in [DEPLOYMENT.md](DEPLOYMENT.md)** (production compose file, HTTPS proxy, first use, backups, upgrades, troubleshooting).
 
 `docker build -t bigpicture .` produces one image that serves the API and the web app on port 3000 (non-root user, `/api/health` health check). The pipeline must provide:
 

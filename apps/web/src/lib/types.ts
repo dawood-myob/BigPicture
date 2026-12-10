@@ -97,3 +97,30 @@ export interface SketchDetail extends SketchSummary {
     attempts: number;
   } | null;
 }
+
+export interface DocSummary {
+  id: string;
+  diagramId: string;
+  diagramVersion: number;
+  stale: boolean;
+  title: string;
+  provider: string;
+  model: string;
+  createdByName: string | null;
+  createdAt: string;
+}
+export interface DocDetail extends DocSummary {
+  markdown: string;
+  droppedRefs: number;
+}
+export type ChatAction = 'explain' | 'gaps' | 'simplify' | 'improve';
+export interface ChatMessageDto {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  action: ChatAction | null;
+  diagramVersion: number;
+  provider: string | null;
+  model: string | null;
+  createdAt: string;
+}

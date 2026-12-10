@@ -1,0 +1,80 @@
+# Production stack for a single host. See DEPLOYMENT.md.
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# Every secret is required: compose refuses to start if one is missing.
+# Only the app is published, and only on 127.0.0.1 so a reverse proxy in front can terminate HTTPS.
+name: bigpicture
+
+services:
+  app:
+    build: .
+    image: bigpicture:${BIGPICTURE_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      s3:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://bigpicture:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/bigpicture
+      REDIS_URL: redis://redis:6379
+      S3_ENDPOINT: http://s3:8333
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
+      BP_SECRET_KEY: ${BP_SECRET_KEY:?set BP_SECRET_KEY (32+ characters)}
+      PUBLIC_URL: ${PUBLIC_URL:-https://bigpicture.appitome.au}
+      COOKIE_SECURE: 'true'
+      TRUST_PROXY: 'true'
+      SEED_DEMO: 'false'
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-10}
+    ports:
+      - '127.0.0.1:${APP_PORT:-3000}:3000'
+    volumes:
+      - app-data:/data
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bigpicture
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: bigpicture
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U bigpicture -d bigpicture']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  s3:
+    image: chrislusf/seaweedfs:latest
+    restart: unless-stopped
+    command: server -s3 -s3.port=8333 -dir=/data
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY}
+    volumes:
+      - s3-data:/data
+
+volumes:
+  app-data:
+  postgres-data:
+  redis-data:
+  s3-data:

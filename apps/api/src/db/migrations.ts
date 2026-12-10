@@ -173,7 +173,45 @@ CREATE INDEX ix_sketches_open ON sketches (status) WHERE status IN ('queued','pr
 `,
 };
 
-export const migrations: Migration[] = [core, ai, sketches];
+const insights: Migration = {
+  id: 4,
+  name: 'insights',
+  sql: `
+CREATE TABLE diagram_docs (
+  id TEXT PRIMARY KEY,
+  diagram_id TEXT NOT NULL REFERENCES diagrams(id) ON DELETE CASCADE,
+  company_id TEXT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  diagram_version INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  content JSONB NOT NULL,
+  markdown TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  model TEXT NOT NULL,
+  dropped_refs INTEGER NOT NULL DEFAULT 0,
+  created_by TEXT,
+  created_by_name TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_diagram_docs_diagram ON diagram_docs (diagram_id, created_at DESC);
+
+CREATE TABLE chat_messages (
+  id TEXT PRIMARY KEY,
+  diagram_id TEXT NOT NULL REFERENCES diagrams(id) ON DELETE CASCADE,
+  company_id TEXT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('user','assistant')),
+  content TEXT NOT NULL,
+  action TEXT,
+  diagram_version INTEGER NOT NULL,
+  provider TEXT,
+  model TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_chat_messages_thread ON chat_messages (diagram_id, user_id, created_at);
+`,
+};
+
+export const migrations: Migration[] = [core, ai, sketches, insights];
 
 export async function migrate(db: Db): Promise<number> {
   await db.exec(

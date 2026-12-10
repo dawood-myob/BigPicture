@@ -7,6 +7,7 @@ import { DiagramListPage } from './pages/DiagramList';
 import { EditorPage } from './pages/Editor';
 import { Layout } from './pages/Layout';
 import { LoginPage } from './pages/Login';
+import { InsightsPage } from './pages/Insights';
 import { PlatformPage } from './pages/Platform';
 import { SketchReviewPage } from './pages/SketchReview';
 import { SketchesPage } from './pages/Sketches';
@@ -54,6 +55,14 @@ export function App() {
             element={
               <Protected roles={['admin', 'editor', 'viewer']}>
                 <EditorPage />
+              </Protected>
+            }
+          />
+          <Route
+            path="/diagrams/:id/insights"
+            element={
+              <Protected roles={['admin', 'editor', 'viewer']}>
+                <InsightsPage />
               </Protected>
             }
           />
