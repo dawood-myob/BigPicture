@@ -1,0 +1,99 @@
+.dockerignore
+  s_d92f662ab3801b::t_63956beb1b4da4 1-14
+.env.example
+  s_d92f662ab3801b::t_2785655c3e1a58 53-61
+.github/copilot-instructions.md
+  s_d92f662ab3801b::t_26f3ebb1f6a5b9 65
+.github/workflows/ci.yml
+  s_d92f662ab3801b::t_57b924dc96cad2 14-32,46-51
+Dockerfile
+  s_d92f662ab3801b::t_468c7a664039ab 1-41
+README.md
+  s_d92f662ab3801b::t_fb9e2e27f441cd 5,23,66-97
+apps/api/package.json
+  s_d92f662ab3801b::t_68826e80f8c873 14,23,25
+apps/api/src/app.ts
+  s_d92f662ab3801b::t_b782901671bec6 15-16,106-113
+apps/api/src/bootstrap.ts
+  s_d92f662ab3801b::t_b77ce91a013da3 10,12,31-34
+apps/api/src/context.ts
+  s_d92f662ab3801b::t_5bba07b24ebe13 3,5,31-34
+apps/api/src/db/migrations.ts
+  s_d92f662ab3801b::t_f92329b2790827 147-176
+apps/api/src/lib/queue.ts
+  s_d92f662ab3801b::t_7e30ea135e9f23 1-154
+apps/api/src/lib/storage.ts
+  s_d92f662ab3801b::t_12976c33f00283 1-175
+apps/api/src/modules/sketches/routes.ts
+  s_d92f662ab3801b::t_92725f5ec36d2a 1-117
+apps/api/src/modules/sketches/service.ts
+  s_d92f662ab3801b::t_3ce5d20bcff883 1-362
+apps/api/test/fixtures/architecture.response.json
+  s_d92f662ab3801b::t_6531fa8aa0d4b7 1-18
+apps/api/test/fixtures/login-flow.response.json
+  s_d92f662ab3801b::t_8c88006d56db5d 1-28
+apps/api/test/fixtures/order-process.response.json
+  s_d92f662ab3801b::t_c9913979ace6e0 1-18
+apps/api/test/helpers.ts
+  s_d92f662ab3801b::t_1494d6eaa5e5df 2,4,18-42,47-50,59,68,106,109-111
+apps/api/test/infra.test.ts
+  s_d92f662ab3801b::t_16a77c4914a173 1-118
+apps/api/test/sketches.test.ts
+  s_d92f662ab3801b::t_09c4fa68683d46 1-339
+apps/web/src/App.tsx
+  s_d92f662ab3801b::t_c4be29c6e441e7 11-12,60-75
+apps/web/src/editor/AmbiguityPanel.test.tsx
+  s_d92f662ab3801b::t_a38483e3d8020d 1-52
+apps/web/src/editor/AmbiguityPanel.tsx
+  s_d92f662ab3801b::t_7a7bacceebe841 1-142
+apps/web/src/lib/api.ts
+  s_d92f662ab3801b::t_b4baee14f1316d 28-31,68-69
+apps/web/src/lib/review.test.ts
+  s_d92f662ab3801b::t_0c6b1c0b9413ce 1-115
+apps/web/src/lib/review.ts
+  s_d92f662ab3801b::t_f78beb4ed70e25 1-86
+apps/web/src/lib/types.ts
+  s_d92f662ab3801b::t_d41b8f526a3d05 74-99
+apps/web/src/pages/Layout.tsx
+  s_d92f662ab3801b::t_cceb8a8e596c1b 72-76
+apps/web/src/pages/SketchReview.tsx
+  s_d92f662ab3801b::t_8cc5bbdc3543df 1-209
+apps/web/src/pages/Sketches.tsx
+  s_d92f662ab3801b::t_7f31232eca569a 1-198
+docker-compose.yml
+  s_d92f662ab3801b::t_eb1cb9749fc5cb 1-2,7-35,80
+eslint.config.js
+  s_d92f662ab3801b::t_b71fe70ad1d51d 28
+packages/diagram-model/src/index.ts
+  s_d92f662ab3801b::t_2f2e5acdf4ff80 3
+packages/diagram-model/src/recognition.test.ts
+  s_d92f662ab3801b::t_aad2ac58123251 1-87
+packages/diagram-model/src/recognition.ts
+  s_d92f662ab3801b::t_8ad8eff1a2d106 1-174
+packages/llm/src/structured.ts
+  s_d92f662ab3801b::t_8c1723efc84066 58
+pnpm-lock.yaml
+  s_d92f662ab3801b::t_0599a24c2378b0 218-220,245-247,251-253,363-434,771-773,806-835,1089-1112,1417-1419,1429-1446,1500-1503,1561-1564,1783-1786,1953-1956,1982-1988,2006-2013,2217-2220,2301-2303,2367-2369,2591-2755,3070-3071,3103-3120,3255-3287,3591-3592,3605-3615,3655-3658,3709-3710,3977-3986,4106-4107,4134-4149,4163-4169,4343-4344,4443-4444,4496-4497
+pnpm-workspace.yaml
+  s_d92f662ab3801b::t_4ae245a910abc0 6
+samples/generate-sketches.ps1
+  s_d92f662ab3801b::t_e264fad06436d5 1-104
+scripts/smoke.mjs
+  s_d92f662ab3801b::t_c71e430d3de632 1-168
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "74c1b857834772b07651e3e49eb04118e7782c76",
+  "prompts": {},
+  "sessions": {
+    "s_d92f662ab3801b": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "s_d92f662ab3801b",
+        "model": "unknown"
+      },
+      "human_author": "dawood-myob <dawood.ali@myob.com>"
+    }
+  }
+}
