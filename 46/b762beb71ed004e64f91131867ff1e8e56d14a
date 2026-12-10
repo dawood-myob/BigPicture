@@ -1,0 +1,79 @@
+README.md
+  s_8e54d80b9c4fa1::t_99119f71325231 83-96,99
+apps/api/package.json
+  s_8e54d80b9c4fa1::t_ee04bf338eb260 16,28
+apps/api/src/app.ts
+  s_8e54d80b9c4fa1::t_e21a72128c1470 14,109
+apps/api/src/modules/convert/routes.ts
+  s_8e54d80b9c4fa1::t_76addfe86c35d3 1-86
+apps/api/src/modules/convert/service.ts
+  s_8e54d80b9c4fa1::t_c1ede861e43f17 1-199
+apps/api/src/modules/diagrams/routes.ts
+  s_8e54d80b9c4fa1::t_f38d97a0c8abe6 20-21,62-64
+apps/api/test/convert.test.ts
+  s_8e54d80b9c4fa1::t_79adc4f5d5cd38 1-258
+apps/api/vitest.config.ts
+  s_8e54d80b9c4fa1::t_4243c5d40ae570 1,3-8
+apps/web/package.json
+  s_8e54d80b9c4fa1::t_70611af90e6a94 15
+apps/web/src/App.tsx
+  s_8e54d80b9c4fa1::t_0ce9ad063e1329 14,70-77
+apps/web/src/convert.ui.test.tsx
+  s_8e54d80b9c4fa1::t_acd521a034df87 1-69
+apps/web/src/editor/ExportMenu.tsx
+  s_8e54d80b9c4fa1::t_121dac2d1d9e0a 1-86
+apps/web/src/lib/download.ts
+  s_8e54d80b9c4fa1::t_0b06fc3fdc37fd 1-75
+apps/web/src/pages/DiagramList.tsx
+  s_8e54d80b9c4fa1::t_9a518247870335 9,78
+apps/web/src/pages/Editor.tsx
+  s_8e54d80b9c4fa1::t_db3633d46b6587 18,120-128
+apps/web/src/pages/ImportCard.tsx
+  s_8e54d80b9c4fa1::t_63538373e10201 1-113
+apps/web/src/pages/Transform.tsx
+  s_8e54d80b9c4fa1::t_a46bc441125e8e 1-178
+packages/exporters/package.json
+  s_8e54d80b9c4fa1::t_9b06b8d37e5608 7-8,16,18-21
+packages/exporters/src/common.ts
+  s_8e54d80b9c4fa1::t_59a75c8827ca77 1-135
+packages/exporters/src/drawio.ts
+  s_8e54d80b9c4fa1::t_c01cea2a55c6d0 1-323
+packages/exporters/src/exporters.test.ts
+  s_8e54d80b9c4fa1::t_28024596a315a9 1-304
+packages/exporters/src/formats.ts
+  s_8e54d80b9c4fa1::t_9dc315aa4812a2 1-51
+packages/exporters/src/index.ts
+  s_8e54d80b9c4fa1::t_3eef6e503fc5dd 1-8
+packages/exporters/src/markdown.ts
+  s_8e54d80b9c4fa1::t_1a69b165e076ed 1-64
+packages/exporters/src/mermaid.ts
+  s_8e54d80b9c4fa1::t_6b64cf02b50cdd 1-239
+packages/exporters/src/pdf.ts
+  s_8e54d80b9c4fa1::t_54b630e436f174 1-125
+packages/exporters/src/plantuml.ts
+  s_8e54d80b9c4fa1::t_08c381ffe85242 1-238
+packages/exporters/src/scene.ts
+  s_8e54d80b9c4fa1::t_af28405f35059d 1-234
+packages/exporters/src/svg.ts
+  s_8e54d80b9c4fa1::t_e1e9f0a39d5918 1-89
+pnpm-lock.yaml
+  s_8e54d80b9c4fa1::t_a9a53200dce162 224-226,260-262,300-302,355-361,363-365,855-862,1269-1271,1454-1456,1610-1612,1736-1738,1759-1761,1977-1980,2103-2105,2164-2167,2282-2284,2472-2478,3184-3187,3461-3464,3668-3669,3790-3791,3972-3973,4003-4011,4178-4181,4296-4304,4372-4375,4452-4453,4658-4665
+scripts/smoke.mjs
+  s_8e54d80b9c4fa1::t_b82b344a005c92 163-188
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "46b762beb71ed004e64f91131867ff1e8e56d14a",
+  "prompts": {},
+  "sessions": {
+    "s_8e54d80b9c4fa1": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "s_8e54d80b9c4fa1",
+        "model": "unknown"
+      },
+      "human_author": "dawood-myob <dawood.ali@myob.com>"
+    }
+  }
+}
