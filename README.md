@@ -51,6 +51,15 @@ CI (`.github/workflows/ci.yml`) runs lint, format check, typecheck, test and bui
 
 The S3-compatible store is **SeaweedFS** (Apache-2.0). MinIO, named in the original brief, is AGPL-licensed and its community Docker images are no longer published, so it was not used. Application code talks plain S3, so the store can be swapped.
 
+## Product decisions
+
+- **URL:** `https://bigpicture.appitome.au` (deployment pipeline is managed separately).
+- **Sign-in:** username and password per company, in the same model as Cortexa: a platform super-admin creates companies, company admins manage their users (admin, editor, viewer), and one person's accounts in several companies can be linked for one-click switching. OAuth/OIDC may be added later.
+- **AI providers:** Claude, GPT and Microsoft Copilot (Azure OpenAI), configured per company.
+- **Integrations:** Cortexa (`https://cortexa.appitome.au`) is the planned first integration and is **on hold** until confirmed.
+
+The full list and rationale are in [.github/copilot-instructions.md](.github/copilot-instructions.md).
+
 ## Licence
 
 To be decided (open decision).

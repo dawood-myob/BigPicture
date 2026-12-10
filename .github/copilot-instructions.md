@@ -46,12 +46,23 @@ You are a senior full-stack engineer building **BigPicture**, an AI-powered web 
 - Accessibility: keyboard navigation and sensible ARIA labels for the editor.
 - Provide `README.md`, `.env.example`, and a one-command local start via `docker compose up`.
 
+## Decisions made
+
+- **Public URL:** `https://bigpicture.appitome.au`. The deployment pipeline is set up separately by the owner. The app must be configurable for it (`PUBLIC_URL`, secure cookies, trusted reverse proxy, allowed origins) and run behind a TLS reverse proxy.
+- **Auth and tenancy:** modelled on the owner's Cortexa project (`C:\Repo\MyMDEditor\MyMDEditor\web`, formerly MDHub). Reuse its design, not its code:
+  - **Platform super-admin** (bootstrap admin from env, forced password change at first login) creates **companies**. A company is the tenant. The Phase 1 "workspace" concept maps to a company.
+  - **Company admin** manages the company's users. Roles: `superadmin`, `admin`, `editor`, `viewer`, using a permission matrix.
+  - Username and password sign-in, with the company slug entered at login. Company names are never listed publicly. scrypt hashing, server-side sessions in an HttpOnly SameSite cookie, CSRF header, login lockout.
+  - **Linked accounts:** one person can have one account per company, and the accounts can be linked for one-click company switching. A switch creates a new session and revokes the old one. Resetting, disabling or deleting an account unlinks it. Super-admins cannot be linked.
+  - Every query is scoped by the company ID from the session, never from the request, and this is covered by tenant-isolation tests.
+  - **OAuth/OIDC sign-in is "maybe" later.** Keep the auth layer pluggable, but do not build it until asked.
+- **AI providers:** Claude (Anthropic), GPT (OpenAI) and Microsoft Copilot. Microsoft Copilot means Azure OpenAI / Azure AI Foundry (endpoint, key, deployment name, API version), because M365 Copilot has no API-key access. Gemini, Mistral and Ollama stay as stubs. Provider settings are per company and API keys are encrypted at rest.
+- **First integration:** Cortexa (`https://cortexa.appitome.au`, REST API `/api/v1` with client-credentials token, plus an MCP server). **On hold:** do not build it until the owner confirms. Keep the integration interface generic so Cortexa can be added later.
+
 ## Open decisions (ask the user, do not assume)
 
 - Product licence for BigPicture itself
-- Hosting target (self-hosted only vs. SaaS)
-- First LLM provider to implement fully
-- Auth approach for MVP
+- Which provider to implement fully first (Claude, GPT or Azure OpenAI)
 
 ## Per-phase checklist
 
