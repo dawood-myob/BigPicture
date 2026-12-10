@@ -129,6 +129,12 @@ function ModelPicker({
             : (list.message ?? 'Showing suggested models.')}
         </p>
       )}
+      {list && !pending && list.source === 'live' && value !== '' && !known && (
+        <p role="alert" className="text-xs leading-snug text-amber-700">
+          “{value}” is not offered by {provider.label} for this key any more (it may have been
+          retired). Pick a model from the list and save.
+        </p>
+      )}
       {provider.supportsVision && (
         <p className="text-xs leading-snug text-slate-500">
           Sketch recognition needs a model that can read images.

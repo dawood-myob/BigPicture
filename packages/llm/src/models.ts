@@ -32,12 +32,7 @@ const option = (id: string): ModelOption => ({ id, label: id });
 /** Shown when the provider cannot be asked. Ids only; no display names are guessed. */
 const SUGGESTED: Partial<Record<ProviderId, ModelOption[]>> = {
   openai: ['gpt-4o', 'gpt-4o-mini', 'gpt-4.1', 'gpt-4.1-mini'].map(option),
-  anthropic: [
-    'claude-sonnet-4-20250514',
-    'claude-opus-4-20250514',
-    'claude-3-7-sonnet-20250219',
-    'claude-3-5-haiku-20241022',
-  ].map(option),
+  anthropic: ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5'].map(option),
   copilot: ['gpt-4o', 'gpt-4o-mini', 'gpt-4.1', 'gpt-4.1-mini'].map(option),
   ollama: ['llava', 'llama3.2-vision', 'gemma3'].map(option),
 };
