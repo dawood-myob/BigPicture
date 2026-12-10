@@ -14,6 +14,10 @@ import { aiRoutes } from './modules/ai/routes.js';
 import { convertRoutes } from './modules/convert/routes.js';
 import { diagramRoutes } from './modules/diagrams/routes.js';
 import { insightRoutes } from './modules/insights/routes.js';
+import { LiveHub } from './modules/live/hub.js';
+import { organiseRoutes } from './modules/repository/organise.js';
+import { reviewRoutes } from './modules/repository/review.js';
+import { versionRoutes } from './modules/repository/versions.js';
 import { sketchRoutes } from './modules/sketches/routes.js';
 import { startSketchWorker } from './modules/sketches/service.js';
 import { userRoutes } from './modules/users/routes.js';
@@ -104,14 +108,21 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
   authRoutes(app);
   userRoutes(app);
   diagramRoutes(app);
+  organiseRoutes(app);
+  versionRoutes(app);
+  reviewRoutes(app);
   aiRoutes(app);
   insightRoutes(app);
   convertRoutes(app);
   sketchRoutes(app);
 
   await startSketchWorker(ctx);
-  // Finish running jobs before the caller closes the database.
+  const live = new LiveHub(ctx);
+  live.attach(app.server);
+  ctx.live = live;
+  // Finish running jobs and store live edits before the caller closes the database.
   app.addHook('onClose', async () => {
+    await live.close();
     await ctx.queue.close();
     await ctx.store.close();
   });

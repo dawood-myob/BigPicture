@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1187.0",
+    "@bigpicture/collab": "workspace:*",
     "@bigpicture/diagram-model": "workspace:*",
     "@bigpicture/exporters": "workspace:*",
     "@bigpicture/llm": "workspace:*",

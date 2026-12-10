@@ -32,7 +32,7 @@ You are a senior full-stack engineer building **BigPicture**, an AI-powered web 
 
 ## Architecture principles
 
-- Use a monorepo (pnpm workspaces): `apps/web`, `apps/api`, `packages/diagram-model`, `packages/llm`, `packages/exporters`.
+- Use a monorepo (pnpm workspaces): `apps/web`, `apps/api`, `packages/diagram-model`, `packages/llm`, `packages/exporters`, `packages/collab`.
 - Define a **canonical diagram model** (typed JSON schema: nodes, edges, groups, labels, confidence scores, ambiguities). Every importer, exporter and AI feature reads and writes this model.
 - AI calls go through a single `LLMProvider` interface. Providers must be swappable per workspace, with API keys encrypted at rest.
 - Sketch recognition uses a **vision-capable LLM** that returns the canonical model as validated JSON (schema-checked, with retry on invalid output). Low-confidence elements become **ambiguities** for user confirmation.

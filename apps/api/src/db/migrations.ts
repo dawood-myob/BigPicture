@@ -211,7 +211,55 @@ CREATE INDEX ix_chat_messages_thread ON chat_messages (diagram_id, user_id, crea
 `,
 };
 
-export const migrations: Migration[] = [core, ai, sketches, insights];
+const repository: Migration = {
+  id: 5,
+  name: 'repository',
+  sql: `
+ALTER TABLE diagrams ADD COLUMN search_text TEXT NOT NULL DEFAULT '';
+ALTER TABLE diagrams ADD COLUMN status_note TEXT;
+ALTER TABLE diagrams ADD COLUMN status_by_name TEXT;
+ALTER TABLE diagrams ADD COLUMN status_at TIMESTAMPTZ;
+ALTER TABLE diagrams ADD COLUMN approved_version INTEGER;
+
+UPDATE diagrams SET search_text = title || E'\\n' || COALESCE(
+  (SELECT string_agg(n->>'label', E'\\n') FROM jsonb_array_elements(model->'nodes') AS n), '');
+CREATE INDEX ix_diagrams_fts ON diagrams USING GIN (to_tsvector('simple', search_text));
+
+CREATE TABLE diagram_tags (
+  diagram_id TEXT NOT NULL REFERENCES diagrams(id) ON DELETE CASCADE,
+  company_id TEXT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  tag TEXT NOT NULL,
+  PRIMARY KEY (diagram_id, tag)
+);
+CREATE INDEX ix_diagram_tags_company ON diagram_tags (company_id, tag);
+
+CREATE TABLE diagram_comments (
+  id TEXT PRIMARY KEY,
+  diagram_id TEXT NOT NULL REFERENCES diagrams(id) ON DELETE CASCADE,
+  company_id TEXT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  node_id TEXT,
+  body TEXT NOT NULL,
+  author_id TEXT NOT NULL,
+  author_name TEXT NOT NULL,
+  resolved BOOLEAN NOT NULL DEFAULT FALSE,
+  resolved_by_name TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_diagram_comments_diagram ON diagram_comments (diagram_id, created_at);
+`,
+};
+
+const commentOrder: Migration = {
+  id: 6,
+  name: 'comment_order',
+  // Comments created in the same millisecond still need a stable order.
+  sql: `
+ALTER TABLE diagram_comments ADD COLUMN seq BIGSERIAL;
+CREATE INDEX ix_diagram_comments_order ON diagram_comments (diagram_id, seq);
+`,
+};
+
+export const migrations: Migration[] = [core, ai, sketches, insights, repository, commentOrder];
 
 export async function migrate(db: Db): Promise<number> {
   await db.exec(

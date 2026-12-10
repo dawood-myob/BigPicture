@@ -80,6 +80,11 @@ export function Layout() {
               </NavLink>
             )}
             {isAdmin && (
+              <NavLink to="/audit" className={navClass}>
+                Audit
+              </NavLink>
+            )}
+            {isAdmin && (
               <NavLink to="/settings/ai" className={navClass}>
                 AI
               </NavLink>

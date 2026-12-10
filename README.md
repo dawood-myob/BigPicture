@@ -2,7 +2,7 @@
 
 AI-powered web app that turns hand-drawn sketches, whiteboard photos and existing diagrams into professional, editable diagrams plus generated documentation. See [Idea.md](Idea.md) for the product vision.
 
-> Status: **Phase 4 (documentation and design assistant)** on top of Phases 1-3. Later phases are listed in the project brief.
+> Status: **Phase 6 (repository, versioning and collaboration)** on top of Phases 1-5. Later phases are listed in the project brief.
 
 ## Repository layout
 
@@ -13,6 +13,7 @@ AI-powered web app that turns hand-drawn sketches, whiteboard photos and existin
 | `packages/diagram-model` | Canonical diagram model: Zod schema and pure operations            |
 | `packages/llm`           | `LLMProvider` interface, adapters, structured output, pricing      |
 | `packages/exporters`     | PNG / SVG / PDF / Mermaid / PlantUML / draw.io exporters (Phase 5) |
+| `packages/collab`        | Maps a diagram to and from a Yjs document (live editing, Phase 6)  |
 
 Shared packages export TypeScript source directly; Vite and tsup bundle them, so no separate build step is needed during development.
 
@@ -94,9 +95,19 @@ Open a diagram and choose **Docs & assistant**.
 
 **Convert** (editor toolbar, `POST /api/diagrams/:id/transform`): flowchart-to-BPMN, architecture-to-C4 or to a plain flowchart, done by the configured AI provider. The result is **only a proposal**: it is shown next to the original and nothing is saved until you choose _Create diagram_, which creates a new diagram marked as an AI draft, with an open question saying so plus the model's own doubts. The original is never changed.
 
+### What Phase 6 provides
+
+- **Search and organise** (Diagrams page): full-text search (PostgreSQL FTS over titles, element labels and tags, with highlighted snippets), filters by status, category and tag, tags (up to 20 per diagram) and per-company categories (admins manage them). Search input is reduced to letters and digits, so it cannot inject query operators.
+- **Version history** (editor > _History_, or `GET /api/diagrams/:id/versions`): every save is a version. Compare any version with the current one (added, removed and changed elements), save a named version, and restore. Restoring first keeps the current state as a version, so nothing is lost. An approved diagram records which version was approved.
+- **Audit trail:** per diagram (_History_ page) and company-wide for admins (**Audit** in the menu, `GET /api/audit`), filterable by action and person. Status changes, restores, tags, comments, exports and AI use are recorded.
+- **Review workflow:** Draft, In review, Approved. Editors send a diagram for review; only admins approve, request changes or reopen. Every decision records who, when, which version and an optional note. Editing an approved diagram sends it back to Draft. There is **no four-eyes rule**: an admin may approve their own submission.
+- **Comments** (editor side panel): on the whole diagram or on one element, resolve or reopen, and delete (own comments, or any by an admin). Viewers can read but not write comments.
+- **Live collaboration:** people who open the same diagram edit it together over a WebSocket (`/api/diagrams/:id/live`, the Yjs sync protocol, `y-websocket` MIT). Others appear as coloured initials. While a diagram is live the **server is the only writer**, so REST autosave is paused and a `PUT` returns 409 `live_session`; edits are saved a moment after they are made and when the last person leaves. The server checks the session cookie, origin and role (viewers cannot write), validates every change against the diagram schema and reverts anything invalid. Undo/redo only reverts your own changes. If the connection drops the editor becomes read-only and reconnects with back-off; if live editing is unavailable it falls back to normal autosave.
+  - Limitations: the live server is in-memory and **single-node** (run one API instance), and presence is not authenticated per client. A reverse proxy must pass WebSocket upgrades (see [DEPLOYMENT.md](DEPLOYMENT.md)).
+
 ### End-to-end smoke test
 
-`scripts/smoke.mjs` drives a running instance (for example `docker compose up -d --wait app`) with a fake OpenAI-compatible server: sign-in, company, AI settings, upload, review, confirm, export (PDF and SVG), import and conversion. Start the app with `AI_ALLOW_PRIVATE_ENDPOINTS=true`, then:
+`scripts/smoke.mjs` drives a running instance (for example `docker compose up -d --wait app`) with a fake OpenAI-compatible server: sign-in, company, AI settings, upload, review, confirm, export (PDF and SVG), import, conversion, then tags, named versions, search, review workflow, comments, audit and the live WebSocket. Start the app with `AI_ALLOW_PRIVATE_ENDPOINTS=true`, then:
 
 ```sh
 BASE_URL=http://localhost:3000 node scripts/smoke.mjs

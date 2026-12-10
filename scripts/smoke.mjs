@@ -186,6 +186,73 @@ try {
     converted.status === 200 && converted.body.proposal?.diagram?.kind === 'bpmn',
     JSON.stringify(converted.body).slice(0, 200),
   );
+
+  // Phase 6: repository, review workflow and live collaboration
+  const tagged = await admin.call('PUT', `/api/diagrams/${diagramId}/tags`, {
+    tags: ['Smoke', 'Login'],
+  });
+  check('tags saved', tagged.status === 200, JSON.stringify(tagged.body));
+  const named = await admin.call('POST', `/api/diagrams/${diagramId}/versions`, {
+    label: 'Smoke baseline',
+  });
+  check('named version saved', named.status === 201, JSON.stringify(named.body));
+  const versions = await admin.call('GET', `/api/diagrams/${diagramId}/versions`);
+  check(
+    'version history lists it',
+    versions.body.versions?.some((v) => v.label === 'Smoke baseline'),
+  );
+  const found = await admin.call('GET', '/api/diagrams?q=smok&tag=login');
+  check(
+    'search finds the tagged diagram',
+    found.body.diagrams?.some((d) => d.id === diagramId),
+    JSON.stringify(found.body).slice(0, 200),
+  );
+  const current = (await admin.call('GET', `/api/diagrams/${diagramId}`)).body.diagram;
+  const review = await admin.call('POST', `/api/diagrams/${diagramId}/status`, {
+    to: 'in_review',
+    version: current.version,
+  });
+  check(
+    'sent for review',
+    review.status === 200 && review.body.diagram?.status === 'in_review',
+    JSON.stringify(review.body),
+  );
+  const comment = await admin.call('POST', `/api/diagrams/${diagramId}/comments`, {
+    body: 'Looks right to me',
+  });
+  check('comment added', comment.status === 201, JSON.stringify(comment.body));
+  const audit = await admin.call('GET', `/api/diagrams/${diagramId}/audit`);
+  check('audit trail has entries', audit.body.entries?.length > 0);
+
+  const wsUrl = `${BASE.replace(/^http/, 'ws')}/api/diagrams/${diagramId}/live`;
+  const origin = new URL(BASE).origin;
+  const signedOut = await new Promise((resolve) => {
+    const socket = new WebSocket(wsUrl, { headers: { origin } });
+    socket.onopen = () => {
+      socket.close();
+      resolve('opened');
+    };
+    socket.onerror = () => resolve('rejected');
+  });
+  check('live socket refuses an anonymous connection', signedOut === 'rejected', signedOut);
+  const liveHello = await new Promise((resolve) => {
+    const socket = new WebSocket(wsUrl, { headers: { origin, cookie: admin.cookie } });
+    socket.binaryType = 'arraybuffer';
+    const timer = setTimeout(() => {
+      socket.close();
+      resolve('timeout');
+    }, 5000);
+    socket.onmessage = () => {
+      clearTimeout(timer);
+      socket.close();
+      resolve('synced');
+    };
+    socket.onerror = () => {
+      clearTimeout(timer);
+      resolve('error');
+    };
+  });
+  check('live socket syncs for a signed-in user', liveHello === 'synced', liveHello);
 } finally {
   fake.close();
 }

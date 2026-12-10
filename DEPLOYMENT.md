@@ -76,9 +76,18 @@ server {
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
+        # Live collaboration uses WebSockets
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_read_timeout 1h;
     }
 }
 ```
+
+For nginx also add `map $http_upgrade $connection_upgrade { default upgrade; '' close; }` in the `http` block. Caddy needs nothing extra. If WebSockets are blocked, editing still works: the editor falls back to normal autosave, but people no longer see each other's changes live.
+
+Run **one** API instance: the live editing server and the inline queue (when no Redis is set) keep state in memory.
 
 Keep the proxy body limit a little above `MAX_UPLOAD_MB` (default 10).
 

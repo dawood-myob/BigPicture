@@ -218,6 +218,9 @@ importers:
       '@aws-sdk/client-s3':
         specifier: ^3.1187.0
         version: 3.1187.0
+      '@bigpicture/collab':
+        specifier: workspace:*
+        version: link:../../packages/collab
       '@bigpicture/diagram-model':
         specifier: workspace:*
         version: link:../../packages/diagram-model
@@ -294,6 +297,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@bigpicture/collab':
+        specifier: workspace:*
+        version: link:../../packages/collab
       '@bigpicture/diagram-model':
         specifier: workspace:*
         version: link:../../packages/diagram-model
@@ -337,6 +343,19 @@ importers:
       vite:
         specifier: ^8.4.2
         version: 8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.11)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+
+  packages/collab:
+    dependencies:
+      '@bigpicture/diagram-model':
+        specifier: workspace:*
+        version: link:../diagram-model
+      yjs:
+        specifier: ^13.6.33
+        version: 13.6.33
+    devDependencies:
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.11)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))

@@ -12,6 +12,7 @@ COPY apps/web/package.json apps/web/
 COPY packages/diagram-model/package.json packages/diagram-model/
 COPY packages/llm/package.json packages/llm/
 COPY packages/exporters/package.json packages/exporters/
+COPY packages/collab/package.json packages/collab/
 RUN pnpm install --frozen-lockfile
 
 COPY tsconfig.base.json ./

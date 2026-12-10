@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   Background,
@@ -15,10 +15,15 @@ import { api } from '../lib/api';
 import { useResource } from '../lib/useResource';
 import { canWrite, type DiagramDto } from '../lib/types';
 import { Button, ErrorText, Spinner } from '../ui';
+import { CommentsPanel } from '../editor/CommentsPanel';
+import { DetailsPanel } from '../editor/DetailsPanel';
 import { ExportMenu } from '../editor/ExportMenu';
 import { Inspector } from '../editor/Inspector';
 import { nodeTypes } from '../editor/nodes';
+import { ReviewBar } from '../editor/ReviewBar';
 import { useDiagramEditor } from '../editor/useDiagramEditor';
+import { useLiveSession } from '../editor/useLiveSession';
+import type { Peer } from '../lib/live';
 
 const SAVE_LABEL = {
   saved: 'All changes saved',
@@ -26,6 +31,44 @@ const SAVE_LABEL = {
   saving: 'Saving…',
   error: 'Save failed – retrying',
   conflict: 'Conflict',
+} as const;
+
+type Panel = 'inspector' | 'comments' | 'details';
+
+const linkClass =
+  'rounded-md px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500';
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? '')
+    .join('') || '?';
+
+function Presence({ peers }: { peers: Peer[] }) {
+  if (peers.length === 0) return null;
+  return (
+    <ul aria-label="Other people in this diagram" className="flex -space-x-1">
+      {peers.map((p) => (
+        <li
+          key={p.id}
+          title={p.name}
+          style={{ backgroundColor: p.color }}
+          className="grid h-7 w-7 place-items-center rounded-full border-2 border-white text-[10px] font-semibold text-white"
+        >
+          <span aria-hidden="true">{initials(p.name)}</span>
+          <span className="sr-only">{p.name}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const CONNECTION_LABEL = {
+  connecting: 'Connecting…',
+  reconnecting: 'Connection lost – reconnecting…',
+  ended: 'Live session ended',
 } as const;
 
 function EditorInner({
@@ -37,10 +80,29 @@ function EditorInner({
   readOnly: boolean;
   onReload: () => void;
 }) {
-  const ed = useDiagramEditor(dto, readOnly);
+  const { user } = useAuth();
+  const live = useLiveSession(dto.id, user?.displayName ?? 'Someone', !readOnly);
+  const ed = useDiagramEditor(dto, readOnly, live);
+  const liveStatus = live.snapshot.status;
+  const rest = liveStatus === 'unavailable';
+  const locked = !ed.canEdit;
+  const [panel, setPanel] = useState<Panel>('inspector');
   const { screenToFlowPosition, fitView } = useReactFlow();
   const wrapper = useRef<HTMLDivElement>(null);
   const { nodes, edges } = diagramToFlow(ed.diagram, ed.selection);
+  const selectedNode = ed.selectedNodeIds.length === 1 ? (ed.selectedNodeIds[0] ?? null) : null;
+  const connectionText = rest
+    ? readOnly
+      ? 'Read only'
+      : SAVE_LABEL[ed.saveState]
+    : liveStatus === 'live'
+      ? readOnly
+        ? 'Read only · live'
+        : 'Live · changes are saved automatically'
+      : CONNECTION_LABEL[liveStatus];
+  const connectionBad = rest
+    ? ed.saveState === 'error' || ed.saveState === 'conflict'
+    : liveStatus === 'reconnecting' || liveStatus === 'ended';
 
   const addNodeInView = () => {
     const rect = wrapper.current?.getBoundingClientRect();
@@ -73,15 +135,16 @@ function EditorInner({
         className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-3 py-2"
       >
         <h1 className="mr-2 max-w-xs truncate text-base font-semibold">{ed.diagram.title}</h1>
+        <Presence peers={live.snapshot.peers} />
         {!readOnly && (
           <>
-            <Button variant="secondary" onClick={addNodeInView}>
+            <Button variant="secondary" onClick={addNodeInView} disabled={locked}>
               Add node
             </Button>
             <Button
               variant="secondary"
               onClick={ed.groupSelected}
-              disabled={ed.selectedNodeIds.length === 0}
+              disabled={locked || ed.selectedNodeIds.length === 0}
               title="Group the selected nodes"
             >
               Group
@@ -89,14 +152,14 @@ function EditorInner({
             <Button
               variant="secondary"
               onClick={ed.deleteSelection}
-              disabled={ed.selectedNodeIds.length + ed.selectedEdgeIds.length === 0}
+              disabled={locked || ed.selectedNodeIds.length + ed.selectedEdgeIds.length === 0}
             >
               Delete
             </Button>
             <Button
               variant="secondary"
               onClick={ed.undo}
-              disabled={!ed.canUndo}
+              disabled={locked || !ed.canUndo}
               aria-keyshortcuts="Control+Z"
             >
               Undo
@@ -104,12 +167,12 @@ function EditorInner({
             <Button
               variant="secondary"
               onClick={ed.redo}
-              disabled={!ed.canRedo}
+              disabled={locked || !ed.canRedo}
               aria-keyshortcuts="Control+Y"
             >
               Redo
             </Button>
-            <Button variant="secondary" onClick={ed.layout}>
+            <Button variant="secondary" onClick={ed.layout} disabled={locked}>
               Auto-layout
             </Button>
           </>
@@ -126,21 +189,43 @@ function EditorInner({
             Convert
           </Link>
         )}
-        <Link
-          to={`/diagrams/${dto.id}/insights`}
-          className="rounded-md px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-        >
+        <Link to={`/diagrams/${dto.id}/insights`} className={linkClass}>
           Docs & assistant
         </Link>
+        <Link to={`/diagrams/${dto.id}/history`} className={linkClass}>
+          History
+        </Link>
+        <ReviewBar dto={dto} role={user?.role} live={liveStatus === 'live'} />
         <span
           role="status"
           aria-live="polite"
-          className={`ml-auto text-xs ${ed.saveState === 'error' || ed.saveState === 'conflict' ? 'text-red-600' : 'text-slate-500'}`}
+          className={`ml-auto text-xs ${connectionBad ? 'text-red-600' : 'text-slate-500'}`}
         >
-          {readOnly ? 'Read only' : SAVE_LABEL[ed.saveState]}
+          {connectionText}
         </span>
       </div>
-      {ed.saveState === 'conflict' && (
+      {liveStatus === 'reconnecting' && (
+        <div
+          role="alert"
+          className="border-b border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+        >
+          The connection was lost. The diagram is read-only until it is back; nothing you did
+          earlier is lost.
+        </div>
+      )}
+      {liveStatus === 'ended' && (
+        <div
+          role="alert"
+          className="flex items-center gap-3 border-b border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+        >
+          The live session ended (you were signed out, your access changed or the diagram was
+          deleted).
+          <Button variant="danger" onClick={onReload}>
+            Reload
+          </Button>
+        </div>
+      )}
+      {ed.saveState === 'conflict' && rest && (
         <div
           role="alert"
           className="flex items-center gap-3 border-b border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
@@ -167,9 +252,9 @@ function EditorInner({
                 es.map((x) => x.id),
               )
             }
-            nodesDraggable={!readOnly}
-            nodesConnectable={!readOnly}
-            deleteKeyCode={readOnly ? null : ['Backspace', 'Delete']}
+            nodesDraggable={!locked}
+            nodesConnectable={!locked}
+            deleteKeyCode={locked ? null : ['Backspace', 'Delete']}
             multiSelectionKeyCode={['Shift', 'Meta', 'Control']}
             selectionKeyCode="Shift"
             fitView
@@ -182,20 +267,72 @@ function EditorInner({
             <MiniMap pannable zoomable ariaLabel="Diagram overview" />
           </ReactFlow>
         </div>
-        <Inspector
-          diagram={ed.diagram}
-          selectedNodeId={ed.selectedNodeIds.length === 1 ? (ed.selectedNodeIds[0] ?? null) : null}
-          selectedEdgeId={
-            ed.selectedNodeIds.length === 0 && ed.selectedEdgeIds.length === 1
-              ? (ed.selectedEdgeIds[0] ?? null)
-              : null
-          }
-          selectedGroupId={ed.selectedGroupId}
-          readOnly={readOnly}
-          onChange={ed.apply}
-          onDeleteSelection={ed.deleteSelection}
-          onUngroup={ed.ungroup}
-        />
+        <aside className="flex w-80 shrink-0 flex-col border-l border-slate-200 bg-white">
+          <div role="tablist" aria-label="Side panel" className="flex border-b border-slate-200">
+            {(
+              [
+                ['inspector', 'Inspector'],
+                ['comments', 'Comments'],
+                ['details', 'Details'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                id={`tab-${key}`}
+                aria-selected={panel === key}
+                aria-controls={`panel-${key}`}
+                onClick={() => setPanel(key)}
+                className={`flex-1 px-2 py-2 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 ${panel === key ? 'border-b-2 border-indigo-600 text-indigo-700' : 'text-slate-600 hover:bg-slate-50'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div
+            role="tabpanel"
+            id={`panel-${panel}`}
+            aria-labelledby={`tab-${panel}`}
+            className="min-h-0 flex-1 overflow-auto"
+          >
+            {panel === 'inspector' && (
+              <Inspector
+                diagram={ed.diagram}
+                selectedNodeId={selectedNode}
+                selectedEdgeId={
+                  ed.selectedNodeIds.length === 0 && ed.selectedEdgeIds.length === 1
+                    ? (ed.selectedEdgeIds[0] ?? null)
+                    : null
+                }
+                selectedGroupId={ed.selectedGroupId}
+                readOnly={locked}
+                onChange={ed.apply}
+                onDeleteSelection={ed.deleteSelection}
+                onUngroup={ed.ungroup}
+              />
+            )}
+            {panel === 'comments' && (
+              <CommentsPanel
+                diagramId={dto.id}
+                selectedNodeId={selectedNode}
+                nodeLabel={(nodeId) => ed.diagram.nodes.find((n) => n.id === nodeId)?.label}
+                canComment={canWrite(user?.role)}
+                canModerate={user?.role === 'admin'}
+                onSelectNode={ed.selectNode}
+              />
+            )}
+            {panel === 'details' && (
+              <DetailsPanel
+                diagramId={dto.id}
+                title={ed.diagram.title}
+                categoryId={dto.categoryId}
+                editable={!locked}
+                onRename={(title) => ed.apply((d) => ({ ...d, title }))}
+              />
+            )}
+          </div>
+        </aside>
       </div>
     </div>
   );

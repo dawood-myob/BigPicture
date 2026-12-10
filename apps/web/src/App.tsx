@@ -3,6 +3,8 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth';
 import { AccountPage, ChangePasswordPage } from './pages/Account';
 import { AiSettingsPage } from './pages/AiSettings';
+import { AuditLogPage } from './pages/AuditLog';
+import { HistoryPage } from './pages/History';
 import { DiagramListPage } from './pages/DiagramList';
 import { EditorPage } from './pages/Editor';
 import { Layout } from './pages/Layout';
@@ -64,6 +66,22 @@ export function App() {
             element={
               <Protected roles={['admin', 'editor', 'viewer']}>
                 <InsightsPage />
+              </Protected>
+            }
+          />
+          <Route
+            path="/diagrams/:id/history"
+            element={
+              <Protected roles={['admin', 'editor', 'viewer']}>
+                <HistoryPage />
+              </Protected>
+            }
+          />
+          <Route
+            path="/audit"
+            element={
+              <Protected roles={['admin']}>
+                <AuditLogPage />
               </Protected>
             }
           />

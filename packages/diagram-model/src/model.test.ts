@@ -3,6 +3,7 @@ import {
   addEdge,
   addNode,
   autoLayout,
+  describeChanges,
   diffDiagrams,
   emptyDiagram,
   flagLowConfidence,
@@ -150,5 +151,36 @@ describe('searchText', () => {
     const text = searchText(sample());
     expect(text).toContain('Do work');
     expect(text).toContain('done');
+  });
+});
+
+describe('describeChanges', () => {
+  it('lists added, removed and changed elements with the properties that differ', () => {
+    const before = sample();
+    let after = removeNode(before, 'c');
+    after = addNode(after, { id: 'd', label: 'Review' });
+    after = {
+      ...after,
+      title: 'Renamed',
+      nodes: after.nodes.map((n) =>
+        n.id === 'a' ? { ...n, label: 'Begin', position: { x: 9, y: 9 } } : n,
+      ),
+    };
+    const changes = describeChanges(before, after);
+    expect(changes).toContainEqual({
+      element: 'node',
+      id: 'a',
+      label: 'Begin',
+      change: 'changed',
+      fields: ['label', 'position'],
+    });
+    expect(changes.filter((c) => c.change === 'added').map((c) => c.id)).toEqual(['d']);
+    expect(changes.filter((c) => c.change === 'removed').map((c) => c.id)).toContain('c');
+    expect(changes.some((c) => c.element === 'diagram' && c.id === 'title')).toBe(true);
+  });
+
+  it('is empty for identical diagrams', () => {
+    const d = sample();
+    expect(describeChanges(d, d)).toEqual([]);
   });
 });

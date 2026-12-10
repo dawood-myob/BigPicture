@@ -350,6 +350,74 @@ export function diffDiagrams(before: Diagram, after: Diagram): DiagramDiff {
   };
 }
 
+export interface ChangeEntry {
+  element: 'node' | 'edge' | 'group' | 'diagram';
+  id: string;
+  /** Label of the element (from the newer diagram, or the older one when removed). */
+  label: string;
+  change: 'added' | 'removed' | 'changed';
+  /** For `changed`: which properties differ. */
+  fields: string[];
+}
+
+const jsonEq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+function changedFields(a: object, b: object): string[] {
+  const x = a as Record<string, unknown>;
+  const y = b as Record<string, unknown>;
+  const keys = new Set([...Object.keys(x), ...Object.keys(y)]);
+  return [...keys].filter((k) => !jsonEq(x[k], y[k])).sort();
+}
+
+/** A reader-friendly list of what differs between two versions of a diagram. */
+export function describeChanges(before: Diagram, after: Diagram): ChangeEntry[] {
+  const out: ChangeEntry[] = [];
+  const lists = [
+    ['node', before.nodes, after.nodes],
+    ['edge', before.edges, after.edges],
+    ['group', before.groups, after.groups],
+  ] as const;
+  for (const [element, a, b] of lists) {
+    const ma = new Map<string, { id: string; label?: string | undefined }>(a.map((x) => [x.id, x]));
+    const mb = new Map<string, { id: string; label?: string | undefined }>(b.map((x) => [x.id, x]));
+    for (const [id, item] of mb) {
+      const old = ma.get(id);
+      if (!old) {
+        out.push({ element, id, label: item.label ?? id, change: 'added', fields: [] });
+      } else {
+        const fields = changedFields(old, item);
+        if (fields.length)
+          out.push({ element, id, label: item.label ?? id, change: 'changed', fields });
+      }
+    }
+    for (const [id, item] of ma) {
+      if (!mb.has(id))
+        out.push({ element, id, label: item.label ?? id, change: 'removed', fields: [] });
+    }
+  }
+  for (const field of ['title', 'kind', 'description'] as const) {
+    if (before[field] !== after[field]) {
+      out.push({
+        element: 'diagram',
+        id: field,
+        label: String(after[field] ?? ''),
+        change: 'changed',
+        fields: [field],
+      });
+    }
+  }
+  if (!jsonEq(before.ambiguities, after.ambiguities)) {
+    out.push({
+      element: 'diagram',
+      id: 'ambiguities',
+      label: 'Open questions',
+      change: 'changed',
+      fields: ['ambiguities'],
+    });
+  }
+  return out;
+}
+
 export function diagramStats(d: Diagram) {
   return {
     nodes: d.nodes.length,

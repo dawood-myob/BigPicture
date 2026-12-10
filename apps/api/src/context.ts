@@ -1,4 +1,5 @@
 import type { FetchLike } from '@bigpicture/llm';
+import type { Diagram } from '@bigpicture/diagram-model';
 import type { AppConfig } from './config.js';
 import type { JobQueue } from './lib/queue.js';
 import type { RateLimiter } from './lib/ratelimit.js';
@@ -20,6 +21,15 @@ export interface AuthUser {
   scopes?: string[];
 }
 
+export interface LiveSessions {
+  /** True while at least one person has the diagram open for live editing. */
+  isLive(companyId: string, diagramId: string): boolean;
+  /** Tells open sessions that the stored diagram was replaced (for example a restored version). */
+  replaced(companyId: string, diagramId: string, model: Diagram): void;
+  /** Stores pending edits and disconnects everyone. */
+  close(): Promise<void>;
+}
+
 export interface AppContext {
   config: AppConfig;
   db: Db;
@@ -34,6 +44,8 @@ export interface AppContext {
   queue: JobQueue;
   /** Test seam: replaces the network for AI providers. */
   llmFetch?: FetchLike;
+  /** Real-time editing sessions; set when the HTTP server is built. */
+  live?: LiveSessions;
 }
 
 export type { Queryable };

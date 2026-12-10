@@ -33,6 +33,9 @@ export interface DiagramSummary {
   nodeCount: number;
   updatedByName: string | null;
   updatedAt: string;
+  tags: string[];
+  /** Search hit with the matching words wrapped in ⟦ ⟧; only present for searches. */
+  snippet?: string;
 }
 
 export interface DiagramDto {
@@ -45,6 +48,10 @@ export interface DiagramDto {
   model: Diagram;
   createdByName: string | null;
   updatedByName: string | null;
+  statusNote: string | null;
+  statusByName: string | null;
+  statusAt: string | null;
+  approvedVersion: number | null;
   createdAt: string;
   updatedAt: string;
 }

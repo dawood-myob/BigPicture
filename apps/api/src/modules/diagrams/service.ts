@@ -1,4 +1,9 @@
-import { parseDiagram, type Diagram, type DiagramKind } from '@bigpicture/diagram-model';
+import {
+  parseDiagram,
+  searchText,
+  type Diagram,
+  type DiagramKind,
+} from '@bigpicture/diagram-model';
 import type { AppContext, AuthUser } from '../../context.js';
 import type { Queryable } from '../../db/types.js';
 import { audit } from '../../lib/audit.js';
@@ -18,6 +23,10 @@ export interface DiagramRow {
   version: number;
   created_by_name: string | null;
   updated_by_name: string | null;
+  status_note: string | null;
+  status_by_name: string | null;
+  status_at: Date | null;
+  approved_version: number | null;
   created_at: Date;
   updated_at: Date;
 }
@@ -32,6 +41,10 @@ export const toDiagramDto = (r: DiagramRow) => ({
   model: r.model,
   createdByName: r.created_by_name,
   updatedByName: r.updated_by_name,
+  statusNote: r.status_note,
+  statusByName: r.status_by_name,
+  statusAt: r.status_at,
+  approvedVersion: r.approved_version,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
@@ -42,6 +55,10 @@ export function validateModel(input: unknown): Diagram {
     throw badRequest(`Invalid diagram: ${result.errors.slice(0, 5).join('; ')}`, result.errors);
   return result.diagram;
 }
+
+/** Plain text used by full-text search (NUL cannot be stored in PostgreSQL text). */
+export const searchCorpus = (model: Diagram): string =>
+  searchText(model).replaceAll('\u0000', '').slice(0, 200_000);
 
 export async function loadDiagram(
   q: Queryable,
@@ -104,8 +121,8 @@ export async function createDiagram(
   const now = ctx.now();
   return ctx.db.tx(async (q) => {
     await q.query(
-      `INSERT INTO diagrams (id, company_id, title, kind, model, created_by, created_by_name, updated_by, updated_by_name, created_at, updated_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$6,$7,$8,$8)`,
+      `INSERT INTO diagrams (id, company_id, title, kind, model, created_by, created_by_name, updated_by, updated_by_name, created_at, updated_at, search_text)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$6,$7,$8,$8,$9)`,
       [
         id,
         user.companyId,
@@ -115,6 +132,7 @@ export async function createDiagram(
         user.id,
         user.displayName,
         now,
+        searchCorpus(model),
       ],
     );
     const row = await loadDiagram(q, user.companyId, id);
@@ -135,12 +153,13 @@ export async function saveDiagram(
   ctx: AppContext,
   user: AuthUser & { companyId: string },
   id: string,
-  input: { model: unknown; baseVersion: number },
+  /** A `baseVersion` of null skips the optimistic-concurrency check (live-collaboration server). */
+  input: { model: unknown; baseVersion: number | null },
 ): Promise<DiagramRow> {
   const model = validateModel(input.model);
   return ctx.db.tx(async (q) => {
     const current = await loadDiagram(q, user.companyId, id, true);
-    if (current.version !== input.baseVersion) {
+    if (input.baseVersion !== null && current.version !== input.baseVersion) {
       throw conflict('This diagram was changed by someone else', {
         currentVersion: current.version,
       });
@@ -151,9 +170,19 @@ export async function saveDiagram(
     // Editing approved or in-review content sends it back to draft so approvals stay meaningful.
     await q.query(
       `UPDATE diagrams SET model = $2, title = $3, kind = $4, version = $5, updated_at = $6, updated_by = $7, updated_by_name = $8,
-         status = 'draft'
+         search_text = $9, status = 'draft'
        WHERE id = $1`,
-      [id, JSON.stringify(next), next.title, next.kind, version, now, user.id, user.displayName],
+      [
+        id,
+        JSON.stringify(next),
+        next.title,
+        next.kind,
+        version,
+        now,
+        user.id,
+        user.displayName,
+        searchCorpus(next),
+      ],
     );
     const row = await loadDiagram(q, user.companyId, id);
     const last = await q.one<{ created_at: Date }>(

@@ -25,6 +25,7 @@ import {
   type History,
 } from '../lib/history';
 import type { DiagramDto } from '../lib/types';
+import type { LiveHandle } from './useLiveSession';
 
 export interface Selection {
   nodes: ReadonlySet<string>;
@@ -33,7 +34,12 @@ export interface Selection {
 const EMPTY: Selection = { nodes: new Set(), edges: new Set() };
 const GROUP_PREFIX = 'group:';
 
-export function useDiagramEditor(dto: DiagramDto, readOnly: boolean) {
+/**
+ * Two modes. While the live session works, the shared document is the only source of truth and
+ * the server stores it. If the live connection cannot be established at all, the editor falls
+ * back to classic autosave through the REST API.
+ */
+export function useDiagramEditor(dto: DiagramDto, readOnly: boolean, live: LiveHandle) {
   const [hist, setHist] = useState<History<Diagram>>(() => createHistory(dto.model));
   const [selection, setSelection] = useState<Selection>(EMPTY);
   const [saveState, setSaveState] = useState<SaveState>('saved');
@@ -41,10 +47,15 @@ export function useDiagramEditor(dto: DiagramDto, readOnly: boolean) {
   const saver = useRef<Autosaver<Diagram> | null>(null);
   const dragging = useRef(false);
   const initial = useRef(dto.model);
-  const diagram = hist.present;
+  const { session, snapshot } = live;
+  const restMode = snapshot.status === 'unavailable';
+  const diagram = restMode ? hist.present : (snapshot.diagram ?? dto.model);
+  // Editing is allowed once the person is connected (live) or the fallback is active.
+  const canEdit = !readOnly && (restMode || snapshot.status === 'live');
+  const rest = restMode && !readOnly;
 
   useEffect(() => {
-    if (readOnly) return;
+    if (!rest) return;
     const s = new Autosaver<Diagram>({
       version: dto.version,
       save: async (model, base) =>
@@ -64,12 +75,12 @@ export function useDiagramEditor(dto: DiagramDto, readOnly: boolean) {
       void s.flush().finally(() => s.dispose());
       saver.current = null;
     };
-  }, [dto.id, dto.version, readOnly]);
+  }, [dto.id, dto.version, rest]);
 
   useEffect(() => {
-    if (readOnly || diagram === initial.current) return;
+    if (!rest || diagram === initial.current) return;
     saver.current?.schedule(diagram);
-  }, [diagram, readOnly]);
+  }, [diagram, rest]);
 
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
@@ -82,10 +93,11 @@ export function useDiagramEditor(dto: DiagramDto, readOnly: boolean) {
 
   const apply = useCallback(
     (fn: (d: Diagram) => Diagram, key?: string) => {
-      if (readOnly) return;
+      if (!canEdit) return;
+      if (!restMode) return void session.write(fn);
       setHist((h) => commit(h, fn(h.present), key ? { key } : {}));
     },
-    [readOnly],
+    [canEdit, restMode, session],
   );
 
   const onNodesChange = useCallback(
@@ -104,38 +116,51 @@ export function useDiagramEditor(dto: DiagramDto, readOnly: boolean) {
           return { nodes, edges: s.edges };
         });
       }
-      if (readOnly) return;
+      if (!canEdit) return;
       const moves = changes.filter(
         (c): c is Extract<NodeChange, { type: 'position' }> =>
           c.type === 'position' && !!c.position && !c.id.startsWith(GROUP_PREFIX),
       );
       if (moves.length === 0) return;
-      setHist((h) => {
-        let next = h;
-        const isDrag = moves.some((m) => m.dragging);
-        if (isDrag && !dragging.current) {
-          dragging.current = true;
-          next = checkpoint(next);
-        }
-        const byId = new Map(moves.map((m) => [m.id, m.position as { x: number; y: number }]));
+      const byId = new Map(moves.map((m) => [m.id, m.position as { x: number; y: number }]));
+      const isDrag = moves.some((m) => m.dragging);
+      const moved = (d: Diagram): Diagram => {
         let changed = false;
-        const nodes = next.present.nodes.map((n) => {
+        const nodes = d.nodes.map((n) => {
           const pos = byId.get(n.id);
           if (!pos || (pos.x === n.position.x && pos.y === n.position.y)) return n;
           changed = true;
           return { ...n, position: { x: Math.round(pos.x), y: Math.round(pos.y) } };
         });
-        if (!changed) return next;
-        const updated = { ...next.present, nodes };
+        return changed ? { ...d, nodes } : d;
+      };
+      if (!restMode) {
+        // A whole drag is one undo step.
+        if (isDrag && !dragging.current) {
+          dragging.current = true;
+          session.stopCapturing();
+        }
+        session.write(moved);
+        return;
+      }
+      setHist((h) => {
+        let next = h;
+        if (isDrag && !dragging.current) {
+          dragging.current = true;
+          next = checkpoint(next);
+        }
+        const updated = moved(next.present);
+        if (updated === next.present) return next;
         return isDrag ? replace(next, updated) : commit(next, updated, { key: 'move' });
       });
     },
-    [readOnly],
+    [canEdit, restMode, session],
   );
 
   const onNodeDragStop = useCallback(() => {
     dragging.current = false;
-  }, []);
+    session.stopCapturing();
+  }, [session]);
 
   const onEdgesChange = useCallback((changeset: EdgeChangeset) => {
     const changes: EdgeChange[] = changeset.toArray();
@@ -233,8 +258,14 @@ export function useDiagramEditor(dto: DiagramDto, readOnly: boolean) {
   );
 
   const layout = useCallback(() => apply((d) => autoLayout(d)), [apply]);
-  const doUndo = useCallback(() => setHist((h) => undo(h)), []);
-  const doRedo = useCallback(() => setHist((h) => redo(h)), []);
+  const doUndo = useCallback(() => {
+    if (restMode) setHist((h) => undo(h));
+    else session.undo();
+  }, [restMode, session]);
+  const doRedo = useCallback(() => {
+    if (restMode) setHist((h) => redo(h));
+    else session.redo();
+  }, [restMode, session]);
 
   /** Replaces the whole diagram (e.g. after reloading the latest server version). */
   const reset = useCallback((model: Diagram) => {
@@ -243,16 +274,23 @@ export function useDiagramEditor(dto: DiagramDto, readOnly: boolean) {
     setSelection(EMPTY);
   }, []);
 
+  const selectNode = useCallback(
+    (id: string) => setSelection({ nodes: new Set([id]), edges: new Set() }),
+    [],
+  );
+
   return {
     diagram,
     selection,
+    selectNode,
     selectedNodeIds,
     selectedEdgeIds,
     selectedGroupId,
     saveState,
     saveDetail,
-    canUndo: canUndo(hist),
-    canRedo: canRedo(hist),
+    canEdit,
+    canUndo: restMode ? canUndo(hist) : snapshot.canUndo,
+    canRedo: restMode ? canRedo(hist) : snapshot.canRedo,
     apply,
     onNodesChange,
     onEdgesChange,
