@@ -1,0 +1,19 @@
+apps/web/src/editor/AmbiguityPanel.test.tsx
+  s_3dbaa3a9df3f97::t_c62e7971e7a462 23-29,41-47,59-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3a9c38381418c8fa5e5947713c35c89443f32e8e",
+  "prompts": {},
+  "sessions": {
+    "s_3dbaa3a9df3f97": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "s_3dbaa3a9df3f97",
+        "model": "unknown"
+      },
+      "human_author": "dawood-myob <dawood.ali@myob.com>"
+    }
+  }
+}
