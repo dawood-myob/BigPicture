@@ -1,0 +1,27 @@
+.env.example
+  s_7ce36fdafee185::t_27c0dece296e44 5-8
+.github/copilot-instructions.md
+  s_7ce36fdafee185::t_1c42287ab29b79 49-61,65
+README.md
+  s_7ce36fdafee185::t_5ce516a8509c19 54-62
+apps/api/src/config.test.ts
+  s_7ce36fdafee185::t_b078ac830040bf 18-24
+apps/api/src/config.ts
+  s_7ce36fdafee185::t_4d6c6940295682 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2fc0379680f856c0675ca081b83471a3ff4b7be2",
+  "prompts": {},
+  "sessions": {
+    "s_7ce36fdafee185": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "s_7ce36fdafee185",
+        "model": "unknown"
+      },
+      "human_author": "dawood-myob <dawood.ali@myob.com>"
+    }
+  }
+}
