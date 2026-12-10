@@ -70,6 +70,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         : [
             { to: '/', label: 'Diagrams', icon: 'diagrams', end: true },
             { to: '/sketches', label: 'Sketches', icon: 'sketches' },
+            { to: '/knowledge', label: 'Knowledge map', icon: 'knowledge' },
           ],
     },
     {

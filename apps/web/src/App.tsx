@@ -4,11 +4,13 @@ import { AuthProvider, useAuth } from './auth';
 import { AccountPage, ChangePasswordPage } from './pages/Account';
 import { AiSettingsPage } from './pages/AiSettings';
 import { ApiTokensPage } from './pages/ApiTokens';
+import { ArtefactsPage } from './pages/Artefacts';
 import { AuditLogPage } from './pages/AuditLog';
 import { HistoryPage } from './pages/History';
 import { DiagramListPage } from './pages/DiagramList';
 import { EditorPage } from './pages/Editor';
 import { IntegrationsPage } from './pages/Integrations';
+import { KnowledgePage } from './pages/Knowledge';
 import { Layout } from './pages/Shell';
 import { LoginPage } from './pages/SignIn';
 import { InsightsPage } from './pages/Insights';
@@ -71,6 +73,22 @@ export function App() {
             element={
               <Protected roles={['admin', 'editor', 'viewer']}>
                 <InsightsPage />
+              </Protected>
+            }
+          />
+          <Route
+            path="/diagrams/:id/artefacts"
+            element={
+              <Protected roles={['admin', 'editor', 'viewer']}>
+                <ArtefactsPage />
+              </Protected>
+            }
+          />
+          <Route
+            path="/knowledge"
+            element={
+              <Protected roles={['admin', 'editor', 'viewer']}>
+                <KnowledgePage />
               </Protected>
             }
           />

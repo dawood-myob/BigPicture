@@ -5,6 +5,7 @@ import { addNode, emptyDiagram } from '@bigpicture/diagram-model';
 import { App } from './App';
 import { AuthProvider } from './auth';
 import { Inspector } from './editor/Inspector';
+import { ARTEFACT_KINDS, DRAFT_NOTICE } from './pages/Artefacts';
 import { LoginPage } from './pages/SignIn';
 import { EmptyState, PageHeader } from './ui';
 
@@ -44,6 +45,35 @@ describe('App', () => {
     expect(html).toContain('autoCapitalize="none"');
     expect(html).toContain('inputMode="email"');
     expect(html).toContain('Show password');
+  });
+});
+
+describe('Phase 8 pages', () => {
+  it('sends signed-out visitors to the login page instead of the new pages', () => {
+    for (const location of ['/diagrams/abc/artefacts', '/knowledge']) {
+      const html = renderToString(
+        <StaticRouter location={location}>
+          <App />
+        </StaticRouter>,
+      );
+      expect(html).toContain('Loading');
+    }
+  });
+
+  it('lists the five draft kinds and states they are drafts', () => {
+    expect(ARTEFACT_KINDS.map((k) => k.kind)).toEqual([
+      'requirements',
+      'tests',
+      'terraform',
+      'kubernetes',
+      'openapi',
+    ]);
+    expect(ARTEFACT_KINDS.filter((k) => k.code).map((k) => k.kind)).toEqual([
+      'terraform',
+      'kubernetes',
+      'openapi',
+    ]);
+    expect(DRAFT_NOTICE).toContain('A person must review it');
   });
 });
 

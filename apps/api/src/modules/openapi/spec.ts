@@ -3,6 +3,7 @@ import { z, type ZodType } from 'zod';
 import { PERMISSION_KEY } from '../../lib/http.js';
 import { createBody as createDiagramBody, patchBody, saveBody } from '../diagrams/routes.js';
 import { importBody } from '../convert/routes.js';
+import { generateBody as artefactBody } from '../derive/service.js';
 import { transformBody } from '../convert/service.js';
 import { listQuery, tagsBody, categoryBody } from '../repository/organise.js';
 import { commentBody, resolveBody, statusBody } from '../repository/review.js';
@@ -116,6 +117,30 @@ export const OPERATIONS: Record<string, Operation> = {
   'GET /api/diagrams/:id/chat': { summary: 'Design assistant conversation', tag: 'AI' },
   'POST /api/diagrams/:id/chat': { summary: 'Ask the design assistant', tag: 'AI' },
   'DELETE /api/diagrams/:id/chat': { summary: 'Clear the conversation', tag: 'AI' },
+
+  'GET /api/diagrams/:id/artefacts': {
+    summary: 'List generated requirements, tests and code drafts (?kind=)',
+    tag: 'AI',
+  },
+  'POST /api/diagrams/:id/artefacts': {
+    summary:
+      'Derive a draft: requirements, tests, terraform, kubernetes or openapi (code needs an approved diagram)',
+    tag: 'AI',
+    body: artefactBody,
+  },
+  'GET /api/diagrams/:id/artefacts/:artefactId': { summary: 'Read a generated draft', tag: 'AI' },
+  'GET /api/diagrams/:id/artefacts/:artefactId/download': {
+    summary: 'Download a draft as Markdown, or one generated file with ?file=<index>',
+    tag: 'AI',
+  },
+  'DELETE /api/diagrams/:id/artefacts/:artefactId': {
+    summary: 'Delete a generated draft',
+    tag: 'AI',
+  },
+  'GET /api/knowledge/graph': {
+    summary: 'Elements shared between diagrams and the diagrams they connect',
+    tag: 'Knowledge',
+  },
 
   'POST /api/sketches': {
     summary: 'Upload a sketch image (raw body, image/png|jpeg|webp; ?title=)',

@@ -1,5 +1,6 @@
 import { LLMError } from '../errors.js';
 import { num, postJson } from '../http.js';
+import { withTemperatureFallback } from '../temperature.js';
 import type {
   ChatMessage,
   CompletionRequest,
@@ -39,7 +40,11 @@ export class AnthropicProvider implements LLMProvider {
     this.model = settings.model;
   }
 
-  async complete(req: CompletionRequest): Promise<CompletionResult> {
+  complete(req: CompletionRequest): Promise<CompletionResult> {
+    return withTemperatureFallback(req, (r) => this.send(r));
+  }
+
+  private async send(req: CompletionRequest): Promise<CompletionResult> {
     const system = [req.system, req.json ? JSON_INSTRUCTION : undefined]
       .filter(Boolean)
       .join('\n\n');

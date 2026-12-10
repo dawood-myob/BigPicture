@@ -1,6 +1,7 @@
 import { assertSafeEndpoint, trimSlash } from '../endpoint.js';
 import { LLMError } from '../errors.js';
 import { postJson, type FetchLike } from '../http.js';
+import { withTemperatureFallback } from '../temperature.js';
 import type {
   CompletionRequest,
   CompletionResult,
@@ -39,7 +40,11 @@ export class OpenAIProvider implements LLMProvider {
     this.url = `${base}/v1/chat/completions`;
   }
 
-  async complete(req: CompletionRequest): Promise<CompletionResult> {
+  complete(req: CompletionRequest): Promise<CompletionResult> {
+    return withTemperatureFallback(req, (r) => this.send(r));
+  }
+
+  private async send(req: CompletionRequest): Promise<CompletionResult> {
     const raw = await postJson(this.url, {
       fetch: this.opts.fetch,
       timeoutMs: this.opts.timeoutMs,

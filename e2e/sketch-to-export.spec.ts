@@ -66,6 +66,7 @@ test('no page overflows the screen sideways', async ({ page }) => {
   const routes = [
     ['/', 'Diagrams'],
     ['/sketches', 'Sketches'],
+    ['/knowledge', 'Knowledge map'],
     ['/users', 'Users'],
     ['/audit', 'Audit log'],
     ['/settings/ai', 'AI providers'],
@@ -81,6 +82,24 @@ test('no page overflows the screen sideways', async ({ page }) => {
     );
     expect(overflow, `${path} is wider than the screen`).toBeLessThanOrEqual(0);
   }
+});
+
+test('requirements, tests and code drafts: code is locked until approval, page fits the screen', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Order fulfilment' }).first().click();
+  await page.getByRole('link', { name: 'Requirements, tests & code' }).click();
+  await expect(page.getByText('AI-generated draft. A person must review it')).toBeVisible();
+  await page.getByLabel('What to generate').selectOption('terraform');
+  await expect(page.getByRole('note')).toContainText('approved');
+  await expect(page.getByRole('button', { name: /^Generate Terraform/ })).toBeDisabled();
+  await page.getByLabel('What to generate').selectOption('requirements');
+  await expect(page.getByRole('button', { name: /^Generate Requirements/ })).toBeEnabled();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
 });
 
 test('the editor keeps room for the canvas', async ({ page, isMobile }) => {

@@ -131,3 +131,47 @@ export interface ChatMessageDto {
   model: string | null;
   createdAt: string;
 }
+
+export type ArtefactKind = 'requirements' | 'tests' | 'terraform' | 'kubernetes' | 'openapi';
+export interface ArtefactSummary {
+  id: string;
+  diagramId: string;
+  kind: ArtefactKind;
+  diagramVersion: number;
+  stale: boolean;
+  title: string;
+  provider: string;
+  model: string;
+  createdByName: string | null;
+  createdAt: string;
+}
+export interface ArtefactDetail extends ArtefactSummary {
+  markdown: string;
+  warnings: string[];
+  droppedRefs: number;
+  files: string[];
+}
+
+export interface KnowledgeEntity {
+  key: string;
+  label: string;
+  types: string[];
+  diagramCount: number;
+  occurrences: { diagramId: string; nodeId: string; type: string }[];
+  connectedTo: { label: string; count: number }[];
+}
+export interface KnowledgeGraph {
+  diagrams: {
+    id: string;
+    title: string;
+    kind: string;
+    status: string;
+    version: number;
+    nodeCount: number;
+    sharedEntities: number;
+  }[];
+  entities: KnowledgeEntity[];
+  links: { a: string; b: string; weight: number; shared: string[] }[];
+  truncated: boolean;
+  note: string;
+}

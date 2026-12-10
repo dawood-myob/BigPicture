@@ -2,7 +2,7 @@
 
 AI-powered web app that turns hand-drawn sketches, whiteboard photos and existing diagrams into professional, editable diagrams plus generated documentation. See [Idea.md](Idea.md) for the product vision.
 
-> Status: **Phase 7 (publishing, API and integrations)** on top of Phases 1-6. Later phases are listed in the project brief.
+> Status: **Phase 8 (requirements, tests, code drafts and knowledge map)** on top of Phases 1-7. All phases of the project brief are built.
 
 ## Repository layout
 
@@ -112,6 +112,15 @@ Open a diagram and choose **Docs & assistant**.
 - **Documented REST API:** the OpenAPI document is at `/api/openapi.json` and a browsable page at `/api/docs`.
 - **Integrations** (**Integrations** in the menu, admins only): outbound webhooks for `diagram.created`, `diagram.status_changed` and `diagram.approved`, signed with HMAC-SHA256, with a delivery log and a test button. The integration interface is in `apps/api/src/modules/integrations`, so GitHub, Confluence, Jira or Cortexa can be added as further kinds. Cortexa itself is still on hold. Webhook URLs follow the same SSRF rules as AI endpoints (DNS rebinding is only partly mitigated).
 - Limitations: editing an approved diagram returns it to draft without firing a webhook, and a token with `diagrams.write` can trigger AI routes charged to the company's key.
+
+### What Phase 8 provides
+
+Everything here is a **draft for a person to review**. Each result opens with a banner saying so, names the diagram version and AI model it came from, marks anything the model guessed as _Inferred, not confirmed_, and lists the diagram elements it covers. Elements the model invents (ids that are not in the diagram) are dropped and counted.
+
+- **Requirements and test cases** (editor > _Requirements, tests & code_): epics, user stories and acceptance criteria, or test cases with steps and expected results. Available at any diagram status.
+- **Code drafts**: Terraform, Kubernetes manifests and an OpenAPI description. These are only generated for an **approved** diagram (otherwise the API answers 409 before any AI call is made). Files are limited to safe relative paths and the right extensions, and are shown as text and offered as downloads (one `.md` for the whole draft, or each file raw). Generated code is never executed, planned or applied. Automated checks flag likely hard-coded secrets, unbalanced HCL, Kubernetes problems (missing fields, `Secret` objects, privileged containers, host networking, unpinned images) and OpenAPI problems. They are structural checks only, so run `terraform validate` / `kubeconform` / an OpenAPI linter before trusting a draft.
+- Drafts are listed per diagram, marked out of date when the diagram changed, and the latest 10 per kind are kept. Generating and downloading are written to the audit log. The routes are under `/api/diagrams/:id/artefacts` and are in the OpenAPI document (token scopes `diagrams.read` / `diagrams.write`).
+- **Knowledge map** (**Knowledge map** in the menu, `GET /api/knowledge/graph`): shows elements that appear in two or more diagrams of your company and which diagrams they link. It is computed without AI by matching identical labels (ignoring case and punctuation), so it gives hints to check, not facts. Generic labels such as Start and End are ignored.
 
 ### User interface
 

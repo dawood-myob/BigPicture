@@ -66,6 +66,9 @@ You are a senior full-stack engineer building **BigPicture**, an AI-powered web 
 
 - **UI:** responsive (phone first), shared primitives in `apps/web/src/ui.tsx`, branding in `brand.tsx`, page headers via `PageHeader`. Usernames may be email addresses. Model fields are drop-downs fed by `POST /api/ai/providers/:provider/models`. Browser tests run with `pnpm e2e`.
 
+- **Generated artefacts (Phase 8):** requirements, tests, Terraform, Kubernetes and OpenAPI are drafts. Keep the review banner, the source line, the "Inferred, not confirmed" marks and the automated checks in `apps/api/src/modules/derive/artefacts.ts`. Code kinds need an approved diagram, are never executed, and file paths are validated. The knowledge map is deterministic label matching, not AI.
+- **Model parameters:** newer models reject a custom `temperature`. Adapters use `withTemperatureFallback` (`packages/llm/src/temperature.ts`) to retry once without it. Live provider checks need a real key, so keep them out of CI and never print or commit keys.
+
 ## Open decisions (ask the user, do not assume)
 
 - Cortexa integration go-ahead

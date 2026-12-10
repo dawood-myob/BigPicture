@@ -325,6 +325,31 @@ CREATE INDEX ix_integration_deliveries ON integration_deliveries (integration_id
 `,
 };
 
+const artefacts: Migration = {
+  id: 8,
+  name: 'artefacts',
+  sql: `
+CREATE TABLE diagram_artefacts (
+  id TEXT PRIMARY KEY,
+  diagram_id TEXT NOT NULL REFERENCES diagrams(id) ON DELETE CASCADE,
+  company_id TEXT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  diagram_version INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  content JSONB NOT NULL,
+  markdown TEXT NOT NULL,
+  warnings JSONB NOT NULL DEFAULT '[]'::jsonb,
+  dropped_refs INTEGER NOT NULL DEFAULT 0,
+  provider TEXT NOT NULL,
+  model TEXT NOT NULL,
+  created_by TEXT,
+  created_by_name TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_diagram_artefacts_diagram ON diagram_artefacts (diagram_id, kind, created_at DESC);
+`,
+};
+
 export const migrations: Migration[] = [
   core,
   ai,
@@ -333,6 +358,7 @@ export const migrations: Migration[] = [
   repository,
   commentOrder,
   publishing,
+  artefacts,
 ];
 
 export async function migrate(db: Db): Promise<number> {

@@ -181,6 +181,76 @@ describe('Anthropic adapter', () => {
   });
 });
 
+describe('models that refuse a custom temperature', () => {
+  const refusal = {
+    status: 400,
+    json: { error: { message: '`temperature` is deprecated for this model.' } },
+  };
+  const ok = { json: { content: [{ type: 'text', text: 'hi' }], usage: {} } };
+
+  it('retries once without the temperature and returns the answer', async () => {
+    const { fetchImpl, calls } = fakeFetch([refusal, ok]);
+    const p = createProvider(
+      { provider: 'anthropic', apiKey: 'sk-ant-1', model: 'claude-x' },
+      { fetch: fetchImpl },
+    );
+    const res = await p.complete({ messages: [{ role: 'user', content: 'x' }], temperature: 0.2 });
+    expect(res.text).toBe('hi');
+    expect(calls).toHaveLength(2);
+    expect(calls[0]?.body.temperature).toBe(0.2);
+    expect(calls[1]?.body).not.toHaveProperty('temperature');
+  });
+
+  it('does the same for OpenAI and Azure OpenAI', async () => {
+    for (const settings of [
+      { provider: 'openai' as const, apiKey: 'sk-1', model: 'gpt-x' },
+      {
+        provider: 'copilot' as const,
+        apiKey: 'k',
+        endpoint: 'https://r.openai.azure.com',
+        deployment: 'd',
+      },
+    ]) {
+      const { fetchImpl, calls } = fakeFetch([
+        {
+          status: 400,
+          json: { error: { message: "Unsupported value: 'temperature' does not support 0.2" } },
+        },
+        openaiReply('fine'),
+      ]);
+      const res = await createProvider(settings, { fetch: fetchImpl }).complete({
+        messages: [{ role: 'user', content: 'x' }],
+        temperature: 0.2,
+      });
+      expect(res.text).toBe('fine');
+      expect(calls).toHaveLength(2);
+      expect(calls[1]?.body).not.toHaveProperty('temperature');
+    }
+  });
+
+  it('does not retry other bad requests or requests without a temperature', async () => {
+    const other = fakeFetch([
+      { status: 400, json: { error: { message: 'max_tokens too large' } } },
+    ]);
+    const p = createProvider(
+      { provider: 'anthropic', apiKey: 'sk-ant-1', model: 'claude-x' },
+      { fetch: other.fetchImpl },
+    );
+    await expect(
+      p.complete({ messages: [{ role: 'user', content: 'x' }], temperature: 0.2 }),
+    ).rejects.toThrow(/max_tokens/);
+    expect(other.calls).toHaveLength(1);
+
+    const plain = fakeFetch([refusal]);
+    const q = createProvider(
+      { provider: 'anthropic', apiKey: 'sk-ant-1', model: 'claude-x' },
+      { fetch: plain.fetchImpl },
+    );
+    await expect(q.complete({ messages: [{ role: 'user', content: 'x' }] })).rejects.toThrow();
+    expect(plain.calls).toHaveLength(1);
+  });
+});
+
 describe('Azure OpenAI ("Copilot") adapter', () => {
   const settings = {
     provider: 'copilot' as const,

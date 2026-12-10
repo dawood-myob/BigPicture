@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-/** Renders the Markdown subset the app produces (headings, lists, quotes, bold, italic, code) as React elements. */
+/** Renders the Markdown subset the app produces (headings, lists, quotes, fenced code, bold, italic, inline code) as React elements. */
 function inline(text: string, keyBase: string): ReactNode[] {
   const out: ReactNode[] = [];
   const pattern = /(\*\*[^*]+\*\*|_[^_]+_|\*[^*]+\*|`[^`]+`)/g;
@@ -52,6 +52,40 @@ export function Markdown({ source, className = '' }: { source: string; className
         </div>,
       );
       i++;
+    } else if (/^\s*(`{3,}|~{3,})/.test(line)) {
+      const fence = /^\s*(`{3,}|~{3,})/.exec(line)?.[1] ?? '```';
+      const code: string[] = [];
+      i++;
+      while (i < lines.length) {
+        const current = lines[i] ?? '';
+        const close = /^\s*(`{3,}|~{3,})\s*$/.exec(current)?.[1];
+        if (close && close[0] === fence[0] && close.length >= fence.length) break;
+        code.push(current);
+        i++;
+      }
+      i++;
+      blocks.push(
+        <pre
+          key={key}
+          tabIndex={0}
+          className="overflow-x-auto rounded-md bg-slate-900 p-3 text-xs leading-relaxed text-slate-100"
+        >
+          <code>{code.join('\n')}</code>
+        </pre>,
+      );
+    } else if (/^\s*\d+[.)]\s+/.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i] ?? '')) {
+        items.push((lines[i] ?? '').replace(/^\s*\d+[.)]\s+/, ''));
+        i++;
+      }
+      blocks.push(
+        <ol key={key} className="ml-5 list-decimal space-y-1">
+          {items.map((it, n) => (
+            <li key={n}>{inline(it, `${key}-${n}`)}</li>
+          ))}
+        </ol>,
+      );
     } else if (/^\s*[-*]\s+/.test(line)) {
       const items: string[] = [];
       while (i < lines.length && /^\s*[-*]\s+/.test(lines[i] ?? '')) {
@@ -84,7 +118,7 @@ export function Markdown({ source, className = '' }: { source: string; className
       while (
         i < lines.length &&
         (lines[i] ?? '').trim() &&
-        !/^(#{1,4}\s|\s*[-*]\s|>)/.test(lines[i] ?? '')
+        !/^(#{1,4}\s|\s*[-*]\s|\s*\d+[.)]\s|\s*(`{3,}|~{3,})|>)/.test(lines[i] ?? '')
       ) {
         para.push(lines[i] ?? '');
         i++;

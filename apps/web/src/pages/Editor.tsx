@@ -196,6 +196,9 @@ function EditorInner({
         <Link to={`/diagrams/${dto.id}/insights`} className={linkClass}>
           Docs & assistant
         </Link>
+        <Link to={`/diagrams/${dto.id}/artefacts`} className={linkClass}>
+          Requirements, tests & code
+        </Link>
         <Link to={`/diagrams/${dto.id}/history`} className={linkClass}>
           History
         </Link>

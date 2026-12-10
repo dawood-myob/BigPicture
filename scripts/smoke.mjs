@@ -293,6 +293,24 @@ try {
   check('webhook ping delivered', ping.body.result?.ok === true, JSON.stringify(ping.body));
   await admin.call('DELETE', `/api/integrations/${hook.body.integration?.id}`);
 
+  // Phase 8: the approval gate for code drafts and the knowledge map
+  const gated = await admin.call('POST', `/api/diagrams/${diagramId}/artefacts`, {
+    kind: 'terraform',
+  });
+  check(
+    'code drafts are refused until the diagram is approved',
+    gated.status === 409,
+    JSON.stringify(gated.body),
+  );
+  const drafts = await admin.call('GET', `/api/diagrams/${diagramId}/artefacts`);
+  check('draft list is available', drafts.status === 200 && Array.isArray(drafts.body.artefacts));
+  const graph = await admin.call('GET', '/api/knowledge/graph');
+  check(
+    'knowledge map is available',
+    graph.status === 200 && Array.isArray(graph.body.graph?.entities),
+    JSON.stringify(graph.body).slice(0, 200),
+  );
+
   const wsUrl = `${BASE.replace(/^http/, 'ws')}/api/diagrams/${diagramId}/live`;
   const origin = new URL(BASE).origin;
   const signedOut = await new Promise((resolve) => {
