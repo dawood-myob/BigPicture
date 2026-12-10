@@ -1,0 +1,105 @@
+.github/copilot-instructions.md
+  s_c7c1c4bf5b073e::t_48038df0dc28be 35
+DEPLOYMENT.md
+  s_c7c1c4bf5b073e::t_2e2ed5da004084 79-83,88-91
+Dockerfile
+  s_c7c1c4bf5b073e::t_834787680844cc 15
+README.md
+  s_c7c1c4bf5b073e::t_5212782d9e6a8a 5,16,98-107,110
+apps/api/package.json
+  s_c7c1c4bf5b073e::t_bec937bc6bdbe6 15
+apps/api/src/app.ts
+  s_c7c1c4bf5b073e::t_8e32ec2946aa11 17-20,111-113,120-123,125
+apps/api/src/context.ts
+  s_c7c1c4bf5b073e::t_51bdf8af3aeee8 2,24-32,47-48
+apps/api/src/db/migrations.ts
+  s_c7c1c4bf5b073e::t_b19eb3df157ffd 214-262
+apps/api/src/modules/diagrams/routes.ts
+  s_c7c1c4bf5b073e::t_0c61f84c38bf3d 5,7,13,25-30,41,69,78,88-91,93,95-104
+apps/api/src/modules/diagrams/service.ts
+  s_c7c1c4bf5b073e::t_f5288253cea9a1 1-6,26-29,44-47,59-62,124-125,135,156-157,162,173,175-185
+apps/api/src/modules/live/hub.ts
+  s_c7c1c4bf5b073e::t_aa9e68d06e1fdb 1-460
+apps/api/src/modules/repository/organise.ts
+  s_c7c1c4bf5b073e::t_6094f3bc7d630f 1-271
+apps/api/src/modules/repository/review.ts
+  s_c7c1c4bf5b073e::t_abf46ee96f14ce 1-241
+apps/api/src/modules/repository/versions.ts
+  s_c7c1c4bf5b073e::t_4ea0d044614e1e 1-280
+apps/api/test/live.test.ts
+  s_c7c1c4bf5b073e::t_4ccaea3a5287c6 1-278
+apps/api/test/repository.test.ts
+  s_c7c1c4bf5b073e::t_89249f0a9ac666 1-344
+apps/web/package.json
+  s_c7c1c4bf5b073e::t_f42d5cbf972ff4 14
+apps/web/src/App.tsx
+  s_c7c1c4bf5b073e::t_ebcd81c7300578 6-7,72-87
+apps/web/src/editor/CommentsPanel.tsx
+  s_c7c1c4bf5b073e::t_fa145adac7c93e 1-174
+apps/web/src/editor/DetailsPanel.tsx
+  s_c7c1c4bf5b073e::t_2f9e87c8c13df7 1-172
+apps/web/src/editor/ReviewBar.tsx
+  s_c7c1c4bf5b073e::t_161320b2febeaa 1-143
+apps/web/src/editor/useDiagramEditor.ts
+  s_c7c1c4bf5b073e::t_ef67e8ed263459 28,37-42,50-55,58,78,81,83,96-97,100,119,125-127,129,135-153,157,162-163,261-268,277-281,285,291-293
+apps/web/src/editor/useLiveSession.ts
+  s_c7c1c4bf5b073e::t_ac86df5daa9782 1-25
+apps/web/src/lib/live.test.ts
+  s_c7c1c4bf5b073e::t_d87905d16a20db 1-228
+apps/web/src/lib/live.ts
+  s_c7c1c4bf5b073e::t_1e8cf44500c6e0 1-253
+apps/web/src/lib/repoTypes.ts
+  s_c7c1c4bf5b073e::t_b3bee22bcf0bc0 1-60
+apps/web/src/lib/types.ts
+  s_c7c1c4bf5b073e::t_c9f1ce2af029d9 36-38,51-54
+apps/web/src/lib/workflow.test.ts
+  s_c7c1c4bf5b073e::t_fbc1f4b9709077 1-73
+apps/web/src/lib/workflow.ts
+  s_c7c1c4bf5b073e::t_67d90cba1b38c9 1-97
+apps/web/src/pages/AuditLog.tsx
+  s_c7c1c4bf5b073e::t_061aec8e7497cb 1-116
+apps/web/src/pages/DiagramList.tsx
+  s_c7c1c4bf5b073e::t_3e0e72155d700c 1,5,8,15-39,43-55,57-66,69,128-188,193-195,208,214-229
+apps/web/src/pages/Editor.tsx
+  s_c7c1c4bf5b073e::t_8bb8b5d78d2245 1,18-19,23,25-26,36-73,83-89,93-105,138,141,147,155,162,170,175,192,195-198,202,204,207-228,255-257,270-335
+apps/web/src/pages/History.tsx
+  s_c7c1c4bf5b073e::t_d335857cffdd10 1-240
+apps/web/src/pages/Layout.tsx
+  s_c7c1c4bf5b073e::t_8b3847f82c3768 82-86
+apps/web/vite.config.ts
+  s_c7c1c4bf5b073e::t_9df21839c6f012 13
+packages/collab/package.json
+  s_c7c1c4bf5b073e::t_e10f91eafe84f2 1-21
+packages/collab/src/collab.test.ts
+  s_c7c1c4bf5b073e::t_bc82fce0c73d66 1-175
+packages/collab/src/diagram-doc.ts
+  s_c7c1c4bf5b073e::t_a692fcf294f072 1-128
+packages/collab/src/index.ts
+  s_c7c1c4bf5b073e::t_ceea84f7240b24 1
+packages/collab/tsconfig.json
+  s_c7c1c4bf5b073e::t_b7029a66838541 1-4
+packages/diagram-model/src/model.test.ts
+  s_c7c1c4bf5b073e::t_a11b3135f589c1 6,156-186
+packages/diagram-model/src/ops.ts
+  s_c7c1c4bf5b073e::t_21357aa58391b9 353-420
+pnpm-lock.yaml
+  s_c7c1c4bf5b073e::t_a6fa48bc582258 221-223,300-302,350-362
+scripts/smoke.mjs
+  s_c7c1c4bf5b073e::t_8599e6002a265b 189-255
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a98b074b4a9610230a7659404e8b1d6546436692",
+  "prompts": {},
+  "sessions": {
+    "s_c7c1c4bf5b073e": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "s_c7c1c4bf5b073e",
+        "model": "unknown"
+      },
+      "human_author": "dawood-myob <dawood.ali@myob.com>"
+    }
+  }
+}
