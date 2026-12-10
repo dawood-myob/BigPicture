@@ -1,0 +1,18 @@
+{
+  "kind": "flowchart",
+  "title": "Order process",
+  "summary": "Items are picked and packed inside the warehouse, then handed to a courier. The buyer is notified after packing.",
+  "nodes": [
+    { "key": "pick", "label": "Pick items", "type": "process", "group": "wh", "confidence": 0.95 },
+    { "key": "pack", "label": "Pack order", "type": "process", "group": "wh", "confidence": 0.95 },
+    { "key": "courier", "label": "Courier", "type": "actor", "confidence": 0.9 },
+    { "key": "notify", "label": "Notify buyer", "type": "process", "confidence": 0.9 }
+  ],
+  "edges": [
+    { "from": "pick", "to": "pack", "confidence": 0.95 },
+    { "from": "pack", "to": "courier", "confidence": 0.9 },
+    { "from": "pack", "to": "notify", "confidence": 0.62 }
+  ],
+  "groups": [{ "key": "wh", "label": "Warehouse", "confidence": 0.9 }],
+  "ambiguities": []
+}

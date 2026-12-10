@@ -55,7 +55,7 @@ function describeIssues(error: z.ZodError): string {
 
 function schemaHint(schema: ZodType): string | undefined {
   try {
-    return JSON.stringify(z.toJSONSchema(schema));
+    return JSON.stringify(z.toJSONSchema(schema, { io: 'input' }));
   } catch {
     return undefined;
   }

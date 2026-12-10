@@ -1,6 +1,8 @@
 import type { FetchLike } from '@bigpicture/llm';
 import type { AppConfig } from './config.js';
+import type { JobQueue } from './lib/queue.js';
 import type { RateLimiter } from './lib/ratelimit.js';
+import type { ObjectStore } from './lib/storage.js';
 import type { Db, Queryable } from './db/types.js';
 import type { Role } from './auth/permissions.js';
 
@@ -26,6 +28,10 @@ export interface AppContext {
   secretKey: Buffer;
   /** Limits AI calls per company. */
   aiLimiter: RateLimiter;
+  /** Uploaded files (S3-compatible, local disk or memory). */
+  store: ObjectStore;
+  /** Background jobs (BullMQ when REDIS_URL is set, otherwise in-process). */
+  queue: JobQueue;
   /** Test seam: replaces the network for AI providers. */
   llmFetch?: FetchLike;
 }

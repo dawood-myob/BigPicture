@@ -1,0 +1,18 @@
+{
+  "kind": "architecture",
+  "title": "Three tier architecture",
+  "summary": "A web app calls an API that reads a database and puts work on a queue.",
+  "nodes": [
+    { "key": "web", "label": "Web app", "type": "client", "confidence": 0.96 },
+    { "key": "api", "label": "API", "type": "service", "confidence": 0.97 },
+    { "key": "db", "label": "Database", "type": "database", "confidence": 0.95 },
+    { "key": "q", "label": "Queue", "type": "queue", "confidence": 0.9 }
+  ],
+  "edges": [
+    { "from": "web", "to": "api", "confidence": 0.95 },
+    { "from": "api", "to": "db", "confidence": 0.95 },
+    { "from": "api", "to": "q", "confidence": 0.9 }
+  ],
+  "groups": [],
+  "ambiguities": []
+}

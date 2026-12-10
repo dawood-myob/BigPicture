@@ -8,6 +8,8 @@ import { EditorPage } from './pages/Editor';
 import { Layout } from './pages/Layout';
 import { LoginPage } from './pages/Login';
 import { PlatformPage } from './pages/Platform';
+import { SketchReviewPage } from './pages/SketchReview';
+import { SketchesPage } from './pages/Sketches';
 import { UsersPage } from './pages/Users';
 import { Spinner } from './ui';
 
@@ -52,6 +54,22 @@ export function App() {
             element={
               <Protected roles={['admin', 'editor', 'viewer']}>
                 <EditorPage />
+              </Protected>
+            }
+          />
+          <Route
+            path="/sketches"
+            element={
+              <Protected roles={['admin', 'editor', 'viewer']}>
+                <SketchesPage />
+              </Protected>
+            }
+          />
+          <Route
+            path="/sketches/:id"
+            element={
+              <Protected roles={['admin', 'editor', 'viewer']}>
+                <SketchReviewPage />
               </Protected>
             }
           />

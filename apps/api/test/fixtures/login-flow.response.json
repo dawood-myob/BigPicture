@@ -1,0 +1,28 @@
+{
+  "kind": "flowchart",
+  "title": "Login flow",
+  "summary": "A user enters a password, the system checks it and either shows the dashboard or an error.",
+  "nodes": [
+    { "key": "n1", "label": "Start", "type": "start", "confidence": 0.97 },
+    { "key": "n2", "label": "Enter password", "type": "process", "confidence": 0.95 },
+    { "key": "n3", "label": "Valid?", "type": "decision", "confidence": 0.9 },
+    { "key": "n4", "label": "Show dashboard", "type": "process", "confidence": 0.93 },
+    { "key": "n5", "label": "Show eror", "type": "process", "confidence": 0.45 }
+  ],
+  "edges": [
+    { "from": "n1", "to": "n2", "confidence": 0.96 },
+    { "from": "n2", "to": "n3", "confidence": 0.95 },
+    { "from": "n3", "to": "n4", "label": "yes", "confidence": 0.92 },
+    { "from": "n3", "to": "n5", "label": "no", "confidence": 0.9 }
+  ],
+  "groups": [],
+  "ambiguities": [
+    {
+      "about": "node",
+      "ref": "n5",
+      "question": "The last box could read \"Show error\" or \"Show eror\". Which is right?",
+      "reason": "Handwriting is cramped",
+      "suggestions": ["Show error"]
+    }
+  ]
+}

@@ -71,3 +71,29 @@ export interface Company {
 
 export const canWrite = (role: Role | undefined) =>
   role === 'superadmin' || role === 'admin' || role === 'editor';
+
+export type SketchStatus = 'queued' | 'processing' | 'review' | 'completed' | 'failed';
+
+export interface SketchSummary {
+  id: string;
+  title: string;
+  status: SketchStatus;
+  error: string | null;
+  provider: string | null;
+  model: string | null;
+  contentType: string;
+  sizeBytes: number;
+  diagramId: string | null;
+  createdByName: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SketchDetail extends SketchSummary {
+  result: {
+    diagram: Diagram;
+    summary: string | null;
+    usage: { inputTokens: number; outputTokens: number };
+    attempts: number;
+  } | null;
+}

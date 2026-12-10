@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- JSON response bodies in tests are intentionally loosely typed */
+import { randomBytes } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
+import pg from 'pg';
 import { buildApp } from '../src/app.js';
 import { createContext } from '../src/bootstrap.js';
 import { testConfig } from '../src/config.js';
@@ -13,11 +15,39 @@ export interface TestApp {
   close(): Promise<void>;
 }
 
+/**
+ * With TEST_DATABASE_URL set (any database on a PostgreSQL server) every test app gets its own
+ * throwaway database, so the whole suite also runs against real PostgreSQL. Otherwise PGlite is used.
+ */
+async function createTestDatabase(): Promise<{ url: string; drop: () => Promise<void> } | null> {
+  const base = process.env.TEST_DATABASE_URL;
+  if (!base) return null;
+  const name = `bp_test_${randomBytes(6).toString('hex')}`;
+  const admin = new pg.Client({ connectionString: base });
+  await admin.connect();
+  await admin.query(`CREATE DATABASE ${name}`);
+  await admin.end();
+  const url = new URL(base);
+  url.pathname = `/${name}`;
+  return {
+    url: url.toString(),
+    drop: async () => {
+      const c = new pg.Client({ connectionString: base });
+      await c.connect();
+      await c.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
+      await c.end();
+    },
+  };
+}
+
 export async function makeApp(
   overrides: Record<string, string> = {},
   extend?: (ctx: AppContext) => void,
 ): Promise<TestApp> {
-  const ctx = await createContext(testConfig(overrides));
+  const database = await createTestDatabase();
+  const ctx = await createContext(
+    testConfig({ ...(database ? { DATABASE_URL: database.url } : {}), ...overrides }),
+  );
   extend?.(ctx);
   const app = await buildApp(ctx);
   return {
@@ -26,6 +56,7 @@ export async function makeApp(
     close: async () => {
       await app.close();
       await ctx.db.close();
+      await database?.drop();
     },
   };
 }
@@ -34,6 +65,7 @@ export interface Reply<T = any> {
   status: number;
   body: T;
   headers: Record<string, unknown>;
+  raw: Buffer;
 }
 
 /** A tiny HTTP client with a cookie jar and the CSRF header. */
@@ -71,9 +103,12 @@ export class Client {
     } catch {
       /* not JSON */
     }
-    return { status: res.statusCode, body: parsed as T, headers: res.headers };
+    return { status: res.statusCode, body: parsed as T, headers: res.headers, raw: res.rawPayload };
   }
 
+  upload<T = any>(url: string, data: Buffer, contentType: string) {
+    return this.request<T>('POST', url, data, { 'content-type': contentType });
+  }
   get<T = any>(url: string) {
     return this.request<T>('GET', url);
   }

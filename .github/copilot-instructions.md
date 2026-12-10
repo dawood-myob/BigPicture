@@ -62,6 +62,7 @@ You are a senior full-stack engineer building **BigPicture**, an AI-powered web 
 
 - **Licence:** personal use for now (same as Cortexa). The owner will decide the product licence later. Do not add a LICENSE file.
 - **Approval:** the owner approved building all phases (0-8). The Cortexa integration stays on hold: build the generic integration interface but not the Cortexa adapter.
+- **Testing environment:** Docker Desktop is being removed from the owner's machine (company policy). Docker-based checks (compose, image build, `scripts/smoke.mjs` against real PostgreSQL/Redis/S3) were run while it was available. Otherwise test without Docker: embedded PGlite, in-memory/file object store, inline queue, Playwright.
 
 ## Open decisions (ask the user, do not assume)
 

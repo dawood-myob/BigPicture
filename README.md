@@ -2,7 +2,7 @@
 
 AI-powered web app that turns hand-drawn sketches, whiteboard photos and existing diagrams into professional, editable diagrams plus generated documentation. See [Idea.md](Idea.md) for the product vision.
 
-> Status: **Phase 2 (LLM layer)** on top of Phase 1. Later phases are listed in the project brief.
+> Status: **Phase 3 (sketch to diagram)** on top of Phases 1-2. Later phases are listed in the project brief.
 
 ## Repository layout
 
@@ -20,7 +20,7 @@ Shared packages export TypeScript source directly; Vite and tsup bundle them, so
 
 - Node.js 22+
 - [pnpm](https://pnpm.io) 12 (`npm install -g pnpm`)
-- Docker (optional: only for local PostgreSQL, Redis and S3-compatible storage; the app also runs without it using embedded PGlite)
+- Docker (optional: only for local PostgreSQL, Redis and S3-compatible storage, or to run the whole stack with `docker compose up`; the app also runs without it using embedded PGlite)
 
 ## Getting started
 
@@ -62,6 +62,38 @@ ADMIN_PASSWORD='Platform-Secret-123' SEED_DEMO=true pnpm dev
 - Connection test (saved settings or unsaved edits), default-provider switching, per-company rate limit (`AI_RATE_LIMIT_PER_MIN`), and a usage page with token counts and estimated cost. Prices are public list prices and only estimates; unknown models are not costed.
 - Custom endpoints are validated to limit SSRF: https only, no credentials, no private/loopback hosts unless an operator sets `AI_ALLOW_PRIVATE_ENDPOINTS=true` (needed for a local Ollama). DNS rebinding is not covered.
 - AI features in later phases obtain a provider with `getProvider(ctx, user, purpose)`, which tracks usage and rate limits automatically.
+
+### What Phase 3 provides
+
+- **Sketch upload** (`/sketches`): PNG, JPEG or WebP up to `MAX_UPLOAD_MB` (default 10). The file type is verified from the file's magic bytes, not just the header. Images are stored in S3-compatible storage (`S3_ENDPOINT`), or on disk under `DATA_DIR/uploads` when no S3 is configured.
+- **Job pipeline:** each upload becomes a job. With `REDIS_URL` set it runs on BullMQ/Redis (survives restarts, scales across nodes); without it an in-process queue is used, which is single-node only.
+- **Recognition:** the job sends the image to the company's default vision-capable provider and asks for the canonical model as JSON, validated against a schema with retry. The prompt treats text inside the image as data, not instructions.
+- **Ambiguity review** (`/sketches/:id`): the original, a read-only preview of the proposed diagram and a list of everything the AI was unsure about. For each item the user confirms, corrects the label or removes it. The diagram can only be created once every item is answered, and it is stored as an AI-created version.
+- Tests use recorded-style model responses in `apps/api/test/fixtures`. **These were written by hand to match the sample sketches; they are not live captures from a real model.** Sample sketches are in `samples/sketches` (regenerate with `samples/generate-sketches.ps1`).
+
+### End-to-end smoke test
+
+`scripts/smoke.mjs` drives a running instance (for example `docker compose up -d --wait app`) with a fake OpenAI-compatible server: sign-in, company, AI settings, upload, review, confirm. Start the app with `AI_ALLOW_PRIVATE_ENDPOINTS=true`, then:
+
+```sh
+BASE_URL=http://localhost:3000 node scripts/smoke.mjs
+```
+
+## Deployment (bigpicture.appitome.au)
+
+`docker build -t bigpicture .` produces one image that serves the API and the web app on port 3000 (non-root user, `/api/health` health check). The pipeline must provide:
+
+| Variable                                                     | Notes                                                                         |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `NODE_ENV=production`                                        | Production mode requires the three variables below                            |
+| `DATABASE_URL`                                               | PostgreSQL connection string                                                  |
+| `ADMIN_PASSWORD`                                             | Initial platform admin password (changed at first login; must be strong)      |
+| `BP_SECRET_KEY`                                              | 32+ random characters; encrypts stored AI keys. Losing it makes keys unusable |
+| `PUBLIC_URL=https://bigpicture.appitome.au`                  |                                                                               |
+| `COOKIE_SECURE=true`, `TRUST_PROXY=true`                     | When behind the HTTPS reverse proxy                                           |
+| `REDIS_URL`                                                  | Recommended; required to run more than one instance                           |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | Recommended; otherwise uploads use the `/data` volume                         |
+| `MAX_UPLOAD_MB`                                              | Optional                                                                      |
 
 ## Scripts
 

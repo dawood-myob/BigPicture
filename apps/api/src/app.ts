@@ -12,6 +12,8 @@ import { HttpError } from './lib/errors.js';
 import { CSRF_HEADER, CSRF_VALUE, SESSION_COOKIE } from './lib/http.js';
 import { aiRoutes } from './modules/ai/routes.js';
 import { diagramRoutes } from './modules/diagrams/routes.js';
+import { sketchRoutes } from './modules/sketches/routes.js';
+import { startSketchWorker } from './modules/sketches/service.js';
 import { userRoutes } from './modules/users/routes.js';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -101,6 +103,14 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
   userRoutes(app);
   diagramRoutes(app);
   aiRoutes(app);
+  sketchRoutes(app);
+
+  await startSketchWorker(ctx);
+  // Finish running jobs before the caller closes the database.
+  app.addHook('onClose', async () => {
+    await ctx.queue.close();
+    await ctx.store.close();
+  });
 
   return app;
 }

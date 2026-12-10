@@ -25,7 +25,10 @@ export async function request<T>(
 ): Promise<T> {
   const headers: Record<string, string> = { 'x-requested-with': 'bigpicture' };
   const init: RequestInit = { method, headers, credentials: 'same-origin' };
-  if (body !== undefined) {
+  if (body instanceof Blob) {
+    headers['content-type'] = body.type;
+    init.body = body;
+  } else if (body !== undefined) {
     headers['content-type'] = 'application/json';
     init.body = JSON.stringify(body);
   }
@@ -62,6 +65,8 @@ export const api = {
   post: <T>(path: string, body: unknown = {}) => request<T>('POST', path, body),
   put: <T>(path: string, body: unknown) => request<T>('PUT', path, body),
   patch: <T>(path: string, body: unknown) => request<T>('PATCH', path, body),
+  /** Sends a file as the raw request body (used for image uploads). */
+  upload: <T>(path: string, file: Blob) => request<T>('POST', path, file),
   del: <T>(path: string) => request<T>('DELETE', path),
 };
 

@@ -25,7 +25,7 @@ export default tseslint.config(
     rules: reactHooks.configs.recommended.rules,
   },
   {
-    files: ['apps/api/**/*.ts', '**/*.config.ts'],
+    files: ['apps/api/**/*.ts', '**/*.config.ts', 'scripts/**/*.mjs'],
     languageOptions: { globals: globals.node },
   },
 );

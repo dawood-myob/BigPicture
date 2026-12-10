@@ -69,6 +69,11 @@ export function Layout() {
                 Diagrams
               </NavLink>
             )}
+            {!isPlatform && (
+              <NavLink to="/sketches" className={navClass}>
+                Sketches
+              </NavLink>
+            )}
             {isAdmin && (
               <NavLink to="/users" className={navClass}>
                 Users

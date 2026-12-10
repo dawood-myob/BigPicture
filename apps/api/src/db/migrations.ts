@@ -144,7 +144,36 @@ CREATE INDEX ix_ai_usage_company ON ai_usage (company_id, created_at DESC);
 `,
 };
 
-export const migrations: Migration[] = [core, ai];
+const sketches: Migration = {
+  id: 3,
+  name: 'sketches',
+  sql: `
+CREATE TABLE sketches (
+  id TEXT PRIMARY KEY,
+  company_id TEXT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  storage_key TEXT NOT NULL,
+  content_type TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL,
+  sha256 TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('queued','processing','review','completed','failed')),
+  error TEXT,
+  provider TEXT,
+  model TEXT,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  result JSONB,
+  diagram_id TEXT,
+  created_by TEXT,
+  created_by_name TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_sketches_company ON sketches (company_id, created_at DESC);
+CREATE INDEX ix_sketches_open ON sketches (status) WHERE status IN ('queued','processing');
+`,
+};
+
+export const migrations: Migration[] = [core, ai, sketches];
 
 export async function migrate(db: Db): Promise<number> {
   await db.exec(
