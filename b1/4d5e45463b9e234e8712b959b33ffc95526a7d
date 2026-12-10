@@ -1,0 +1,167 @@
+.env.example
+  s_4aa358d5109346::t_e7f5b6115d2029 53-57
+.github/copilot-instructions.md
+  s_4aa358d5109346::t_35fcdecda2bd5d 67-68
+.gitignore
+  s_4aa358d5109346::t_8e6ed66e5bb498 15-16
+DEPLOYMENT.md
+  s_4aa358d5109346::t_461e4068a5c1ad 94-97
+README.md
+  s_4aa358d5109346::t_33fcf2ac349607 5,108-129,165
+apps/api/src/app.ts
+  s_4aa358d5109346::t_fadae2e0f76c85 17,19,23,26-27,67-70,83-101,135-136,148-151
+apps/api/src/auth/service.ts
+  s_4aa358d5109346::t_2bdee18cee5bad 54-55,103-105
+apps/api/src/config.ts
+  s_4aa358d5109346::t_e6d0d23c09313a 37-49
+apps/api/src/db/migrations.ts
+  s_4aa358d5109346::t_4528263ca0c580 262-336
+apps/api/src/lib/http.ts
+  s_4aa358d5109346::t_89200edbe63e88 6,15-16,36-42,47,54-55,57
+apps/api/src/lib/ratelimit.ts
+  s_4aa358d5109346::t_938acfb28f6dcc 11,17,21,26-31
+apps/api/src/modules/ai/routes.ts
+  s_4aa358d5109346::t_d9a82a6b1130b9 6,10,31-37,80-95
+apps/api/src/modules/ai/service.ts
+  s_4aa358d5109346::t_2ea6b7d30fb706 7,14,405-429
+apps/api/src/modules/convert/routes.ts
+  s_4aa358d5109346::t_5b819a717ab32a 11
+apps/api/src/modules/diagrams/routes.ts
+  s_4aa358d5109346::t_f242cfe3465e19 17,24,31
+apps/api/src/modules/diagrams/service.ts
+  s_4aa358d5109346::t_fde2d766a3f157 12,123,151-152
+apps/api/src/modules/integrations/routes.ts
+  s_4aa358d5109346::t_357e81f69d6fcc 1-63
+apps/api/src/modules/integrations/service.ts
+  s_4aa358d5109346::t_13d08c9c1f1da2 1-337
+apps/api/src/modules/integrations/types.ts
+  s_4aa358d5109346::t_8cd588b1cfc4ef 1-51
+apps/api/src/modules/integrations/webhook.ts
+  s_4aa358d5109346::t_47ce1efa0754cb 1-83
+apps/api/src/modules/openapi/spec.ts
+  s_4aa358d5109346::t_680f8a5092df84 1-302
+apps/api/src/modules/repository/organise.ts
+  s_4aa358d5109346::t_216b7ba580d4cf 153-154
+apps/api/src/modules/repository/review.ts
+  s_4aa358d5109346::t_fec3f4cb080067 10,43,49,53,83-84,86,122-126
+apps/api/src/modules/repository/versions.ts
+  s_4aa358d5109346::t_8eb8f002b60830 27
+apps/api/src/modules/share/routes.ts
+  s_4aa358d5109346::t_480d61c57d4656 1-66
+apps/api/src/modules/share/service.ts
+  s_4aa358d5109346::t_313cb7b8866ef5 1-192
+apps/api/src/modules/sketches/routes.ts
+  s_4aa358d5109346::t_e8c34f0925141c 18
+apps/api/src/modules/tokens/routes.ts
+  s_4aa358d5109346::t_28dacb6aa7f5e2 1-44
+apps/api/src/modules/tokens/service.ts
+  s_4aa358d5109346::t_3d25a359231ce9 1-182
+apps/api/src/modules/users/routes.ts
+  s_4aa358d5109346::t_200b3d3a8eca5b 19
+apps/api/test/ai.test.ts
+  s_4aa358d5109346::t_c6df5df4ee7044 30,32-36,188-210
+apps/api/test/auth.test.ts
+  s_4aa358d5109346::t_f77a0a3b3cf5ee 204-234
+apps/api/test/integrations.test.ts
+  s_4aa358d5109346::t_0e6e9c4263277a 1-269
+apps/api/test/publishing.test.ts
+  s_4aa358d5109346::t_670424490e9587 1-359
+apps/web/index.html
+  s_4aa358d5109346::t_4c66972042c9ed 5-11
+apps/web/public/favicon.svg
+  s_4aa358d5109346::t_c85fdee94e828c 1-13
+apps/web/src/App.tsx
+  s_4aa358d5109346::t_a4abed216e2b9a 6,11-13,16,51-52,141-156
+apps/web/src/app.ui.test.tsx
+  s_4aa358d5109346::t_293f821c8185e5 8-9,34-63
+apps/web/src/brand.tsx
+  s_4aa358d5109346::t_287299885393f3 1-50
+apps/web/src/editor/SharePanel.tsx
+  s_4aa358d5109346::t_8ca2fed723dc3c 1-165
+apps/web/src/icons.tsx
+  s_4aa358d5109346::t_89d76229e2f145 1-96
+apps/web/src/index.css
+  s_4aa358d5109346::t_e60ed821a7fc40 2-40
+apps/web/src/lib/aiTypes.ts
+  s_4aa358d5109346::t_db3f1ec337343d 31-36
+apps/web/src/lib/api.ts
+  s_4aa358d5109346::t_16f80d8d29ab70 52-58
+apps/web/src/lib/publishTypes.ts
+  s_4aa358d5109346::t_ad6b50cc3696bb 1-74
+apps/web/src/pages/Account.tsx
+  s_4aa358d5109346::t_e146d0e566b2d2 7,202-206
+apps/web/src/pages/AiSettings.tsx
+  s_4aa358d5109346::t_d55e3b49e3fa9b 2-8,11,22,28,31-140,165,167,239-249,251-279,398-402
+apps/web/src/pages/ApiTokens.tsx
+  s_4aa358d5109346::t_04bb0f50afbe64 1-193
+apps/web/src/pages/AuditLog.tsx
+  s_4aa358d5109346::t_9544dfb15b4bfc 6,56-57
+apps/web/src/pages/DiagramList.tsx
+  s_4aa358d5109346::t_e6099067fe0393 10,101-102
+apps/web/src/pages/Editor.tsx
+  s_4aa358d5109346::t_70c4927cdeade5 24,37,40,91,137,139-141,191,203-211,215,252-253,280,283-287,294,305,352-354
+apps/web/src/pages/History.tsx
+  s_4aa358d5109346::t_3a5227b5280190 9,169-180
+apps/web/src/pages/Insights.tsx
+  s_4aa358d5109346::t_7b6d8a1af0c620 15,299-300,304,307-311
+apps/web/src/pages/Integrations.tsx
+  s_4aa358d5109346::t_d6775cf05fb0f0 1-235
+apps/web/src/pages/Platform.tsx
+  s_4aa358d5109346::t_dec862dea07505 5,49-50
+apps/web/src/pages/ShareView.tsx
+  s_4aa358d5109346::t_6abca227a86125 1-170
+apps/web/src/pages/Shell.tsx
+  s_4aa358d5109346::t_387460c66256db 4-5,8-14,17-23,37,40,60,65-101,103-186,193-225,227-275
+apps/web/src/pages/SignIn.tsx
+  s_4aa358d5109346::t_e24e2cca598eaf 4-5,9-14,20,40-132,134-135
+apps/web/src/pages/SketchReview.tsx
+  s_4aa358d5109346::t_f66e6b1e92ec81 20,156-170
+apps/web/src/pages/Sketches.tsx
+  s_4aa358d5109346::t_cdf0f685828c2f 7,95-99,138,141
+apps/web/src/pages/Users.tsx
+  s_4aa358d5109346::t_8dc773dbeb30c2 6,185-186
+apps/web/src/publish.ui.test.tsx
+  s_4aa358d5109346::t_fd2a56da7d7f37 1-61
+apps/web/src/ui.tsx
+  s_4aa358d5109346::t_dad67cac2fee1d 12,17,20-24,26-29,35-36,54,57,63,78,95,97,115-119,122-127,134-138,140,142-171
+e2e/auth.setup.ts
+  s_4aa358d5109346::t_15dc374d53f00a 1-15
+e2e/fake-llm.mjs
+  s_4aa358d5109346::t_4e450d9400d86f 1-32
+e2e/playwright.config.ts
+  s_4aa358d5109346::t_61565c22921308 1-67
+e2e/sketch-to-export.spec.ts
+  s_4aa358d5109346::t_7274dea5a1f959 1-142
+eslint.config.js
+  s_4aa358d5109346::t_582c6622e585a8 28
+package.json
+  s_4aa358d5109346::t_abca422a8ae855 17-18,22
+packages/llm/src/http.ts
+  s_4aa358d5109346::t_1711124df28aa0 8,39-40,47-50,81-88
+packages/llm/src/index.ts
+  s_4aa358d5109346::t_aa6b3b53e62605 8-9
+packages/llm/src/models.test.ts
+  s_4aa358d5109346::t_e22bec74aabd6a 1-129
+packages/llm/src/models.ts
+  s_4aa358d5109346::t_219675ee7914cd 1-143
+pnpm-lock.yaml
+  s_4aa358d5109346::t_f442a8c007d0a4 191-193,891-895,2191-2200,3229-3232,4413-4418
+scripts/smoke.mjs
+  s_4aa358d5109346::t_db7fda229ff3a7 227-295
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b14d5e45463b9e234e8712b959b33ffc95526a7d",
+  "prompts": {},
+  "sessions": {
+    "s_4aa358d5109346": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "s_4aa358d5109346",
+        "model": "unknown"
+      },
+      "human_author": "dawood-myob <dawood.ali@myob.com>"
+    }
+  }
+}
