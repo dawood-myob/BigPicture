@@ -7,3 +7,7 @@ coverage/
 .vs/
 .idea/
 .DS_Store
+
+# Embedded database / local data
+data/
+apps/api/data/

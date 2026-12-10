@@ -1,8 +1,20 @@
+import { buildApp } from './app.js';
+import { createContext } from './bootstrap.js';
 import { loadConfig } from './config.js';
-import { buildServer } from './server.js';
+import { seedDemo } from './seed.js';
 
 const config = loadConfig();
-const app = buildServer(config);
+const ctx = await createContext(config);
+if (config.SEED_DEMO && config.NODE_ENV !== 'production') await seedDemo(ctx);
+const app = await buildApp(ctx);
+
+const shutdown = async () => {
+  await app.close();
+  await ctx.db.close();
+  process.exit(0);
+};
+process.on('SIGINT', () => void shutdown());
+process.on('SIGTERM', () => void shutdown());
 
 try {
   await app.listen({ host: config.API_HOST, port: config.API_PORT });

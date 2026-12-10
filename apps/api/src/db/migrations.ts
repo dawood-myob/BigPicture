@@ -1,0 +1,127 @@
+import type { Db } from './types.js';
+
+export interface Migration {
+  id: number;
+  name: string;
+  sql: string;
+}
+
+const core: Migration = {
+  id: 1,
+  name: 'core',
+  sql: `
+CREATE TABLE companies (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  slug TEXT NOT NULL UNIQUE,
+  disabled BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE users (
+  id TEXT PRIMARY KEY,
+  company_id TEXT REFERENCES companies(id) ON DELETE CASCADE,
+  username TEXT NOT NULL,
+  username_key TEXT NOT NULL,
+  display_name TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('superadmin','admin','editor','viewer')),
+  password_hash TEXT NOT NULL,
+  must_change_password BOOLEAN NOT NULL DEFAULT FALSE,
+  disabled BOOLEAN NOT NULL DEFAULT FALSE,
+  failed_logins INTEGER NOT NULL DEFAULT 0,
+  locked_until TIMESTAMPTZ,
+  link_group TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK ((role = 'superadmin' AND company_id IS NULL) OR (role <> 'superadmin' AND company_id IS NOT NULL))
+);
+CREATE UNIQUE INDEX ux_users_company_username ON users (COALESCE(company_id, ''), username_key);
+CREATE INDEX ix_users_company ON users (company_id);
+CREATE INDEX ix_users_link_group ON users (link_group) WHERE link_group IS NOT NULL;
+
+CREATE TABLE sessions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at TIMESTAMPTZ NOT NULL,
+  ip TEXT,
+  user_agent TEXT
+);
+CREATE INDEX ix_sessions_user ON sessions (user_id);
+
+CREATE TABLE categories (
+  id TEXT PRIMARY KEY,
+  company_id TEXT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (company_id, name)
+);
+
+CREATE TABLE diagrams (
+  id TEXT PRIMARY KEY,
+  company_id TEXT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','in_review','approved')),
+  category_id TEXT REFERENCES categories(id) ON DELETE SET NULL,
+  model JSONB NOT NULL,
+  version INTEGER NOT NULL DEFAULT 1,
+  created_by TEXT,
+  created_by_name TEXT,
+  updated_by TEXT,
+  updated_by_name TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_diagrams_company ON diagrams (company_id, updated_at DESC);
+
+CREATE TABLE diagram_versions (
+  id TEXT PRIMARY KEY,
+  diagram_id TEXT NOT NULL REFERENCES diagrams(id) ON DELETE CASCADE,
+  company_id TEXT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  version INTEGER NOT NULL,
+  model JSONB NOT NULL,
+  label TEXT,
+  kind TEXT NOT NULL CHECK (kind IN ('auto','manual','restore','ai','import')),
+  author_id TEXT,
+  author_name TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (diagram_id, version)
+);
+
+CREATE TABLE audit_log (
+  id BIGSERIAL PRIMARY KEY,
+  company_id TEXT REFERENCES companies(id) ON DELETE CASCADE,
+  user_id TEXT,
+  user_name TEXT,
+  action TEXT NOT NULL,
+  target_type TEXT,
+  target_id TEXT,
+  details JSONB,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_audit_company ON audit_log (company_id, id DESC);
+CREATE INDEX ix_audit_target ON audit_log (target_type, target_id, id DESC);
+`,
+};
+
+export const migrations: Migration[] = [core];
+
+export async function migrate(db: Db): Promise<number> {
+  await db.exec(
+    `CREATE TABLE IF NOT EXISTS schema_migrations (id INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
+  );
+  const applied = new Set(
+    (await db.query<{ id: number }>('SELECT id FROM schema_migrations')).map((r) => r.id),
+  );
+  let count = 0;
+  for (const m of migrations) {
+    if (applied.has(m.id)) continue;
+    await db.tx(async (q) => {
+      await q.exec(m.sql);
+      await q.query('INSERT INTO schema_migrations (id, name) VALUES ($1, $2)', [m.id, m.name]);
+    });
+    count++;
+  }
+  return count;
+}

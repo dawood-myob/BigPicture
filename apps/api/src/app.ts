@@ -1,0 +1,104 @@
+import Fastify, { type FastifyInstance } from 'fastify';
+import cookie from '@fastify/cookie';
+import helmet from '@fastify/helmet';
+import rateLimit from '@fastify/rate-limit';
+import fastifyStatic from '@fastify/static';
+import { resolve } from 'node:path';
+import { ZodError } from 'zod';
+import { authRoutes } from './auth/routes.js';
+import { loadSession } from './auth/service.js';
+import type { AppContext } from './context.js';
+import { HttpError } from './lib/errors.js';
+import { CSRF_HEADER, CSRF_VALUE, SESSION_COOKIE } from './lib/http.js';
+import { diagramRoutes } from './modules/diagrams/routes.js';
+import { userRoutes } from './modules/users/routes.js';
+
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
+  const { config } = ctx;
+  const app = Fastify({
+    logger:
+      config.NODE_ENV === 'test'
+        ? false
+        : { level: config.LOG_LEVEL, redact: ['req.headers.cookie', 'req.headers.authorization'] },
+    trustProxy: config.TRUST_PROXY,
+    bodyLimit: 5 * 1024 * 1024,
+  });
+  app.decorate('ctx', ctx);
+  app.decorateRequest('auth', null);
+  app.decorateRequest('sessionToken', null);
+
+  await app.register(helmet, {
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:', 'blob:'],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        connectSrc: ["'self'", 'ws:', 'wss:'],
+        frameAncestors: ["'none'"],
+      },
+    },
+  });
+  await app.register(cookie);
+  await app.register(rateLimit, { global: false });
+
+  // Identify the caller and enforce the CSRF header on cookie-authenticated writes.
+  app.addHook('onRequest', async (request) => {
+    const token = request.cookies[SESSION_COOKIE];
+    if (token) {
+      request.sessionToken = token;
+      request.auth = await loadSession(ctx, token);
+    }
+    // Every state-changing request needs the custom header (including login); API tokens are exempt.
+    if (
+      !SAFE_METHODS.has(request.method) &&
+      request.url.startsWith('/api/') &&
+      request.auth?.via !== 'token'
+    ) {
+      if (request.headers[CSRF_HEADER] !== CSRF_VALUE) {
+        throw new HttpError(403, 'csrf', 'Missing CSRF header');
+      }
+    }
+  });
+
+  app.setErrorHandler((error, request, reply) => {
+    if (error instanceof HttpError) {
+      return reply
+        .code(error.status)
+        .send({ error: { code: error.code, message: error.message, details: error.details } });
+    }
+    if (error instanceof ZodError) {
+      return reply
+        .code(400)
+        .send({ error: { code: 'bad_request', message: 'Invalid input', details: error.issues } });
+    }
+    const err = error as { statusCode?: number; code?: string; message: string };
+    if (err.statusCode && err.statusCode < 500) {
+      return reply
+        .code(err.statusCode)
+        .send({ error: { code: err.code ?? 'error', message: err.message } });
+    }
+    request.log.error({ err: error }, 'unhandled error');
+    return reply.code(500).send({ error: { code: 'internal', message: 'Internal server error' } });
+  });
+
+  app.setNotFoundHandler((request, reply) => {
+    if (request.url.startsWith('/api/')) {
+      return reply.code(404).send({ error: { code: 'not_found', message: 'Not found' } });
+    }
+    if (config.WEB_DIST && request.method === 'GET') return reply.sendFile('index.html');
+    return reply.code(404).send('Not found');
+  });
+
+  if (config.WEB_DIST) {
+    await app.register(fastifyStatic, { root: resolve(config.WEB_DIST), wildcard: false });
+  }
+
+  app.get('/api/health', () => ({ status: 'ok' }));
+  authRoutes(app);
+  userRoutes(app);
+  diagramRoutes(app);
+
+  return app;
+}

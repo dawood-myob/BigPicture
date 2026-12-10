@@ -2,15 +2,15 @@
 
 AI-powered web app that turns hand-drawn sketches, whiteboard photos and existing diagrams into professional, editable diagrams plus generated documentation. See [Idea.md](Idea.md) for the product vision.
 
-> Status: **Phase 0 (foundation)**. No product features yet.
+> Status: **Phase 1 (diagram model, editor, auth)**. Later phases are listed in the project brief.
 
 ## Repository layout
 
 | Path                     | Purpose                                                            |
 | ------------------------ | ------------------------------------------------------------------ |
 | `apps/web`               | React + TypeScript + Vite + Tailwind frontend                      |
-| `apps/api`               | Fastify + TypeScript backend (health endpoint only for now)        |
-| `packages/diagram-model` | Canonical diagram model (Phase 1)                                  |
+| `apps/api`               | Fastify + TypeScript backend (auth, companies, users, diagrams)    |
+| `packages/diagram-model` | Canonical diagram model: Zod schema and pure operations            |
 | `packages/llm`           | `LLMProvider` interface and adapters (Phase 2)                     |
 | `packages/exporters`     | PNG / SVG / PDF / Mermaid / PlantUML / draw.io exporters (Phase 5) |
 
@@ -31,7 +31,28 @@ docker compose up -d --wait   # PostgreSQL, Redis, S3-compatible storage
 pnpm dev                      # API on :3000, web on :5173
 ```
 
-Check the API: `curl http://localhost:3000/health`.
+Check the API: `curl http://localhost:3000/api/health`.
+
+### Quick start without Docker
+
+Without `DATABASE_URL` the API uses an embedded PGlite database stored in `DATA_DIR`, so you can try the app with no infrastructure:
+
+```sh
+pnpm install
+ADMIN_PASSWORD='Platform-Secret-123' SEED_DEMO=true pnpm dev
+```
+
+### Signing in
+
+- **Platform admin:** company field empty, username `ADMIN_USERNAME` (default `admin`), password `ADMIN_PASSWORD`. You must change the password on first login. Create companies here.
+- **Demo data** (`SEED_DEMO=true`): company `acme` with users `acme-admin`, `acme-editor` and `acme-viewer`, all with password `Demo-Pass-1234`, and one sample flowchart. Never enable this in production.
+
+### What Phase 1 provides
+
+- Canonical diagram model (nodes, edges, groups, labels, confidence, ambiguities) validated with Zod.
+- React Flow editor: pan/zoom, add/edit/delete nodes and edges, grouping, undo/redo, keyboard shortcuts and debounced autosave with optimistic-concurrency conflict handling. Viewers get a read-only editor.
+- Companies with admin/editor/viewer roles, linked accounts across companies, server-side sessions (HttpOnly SameSite=Strict cookie), CSRF header, login lockout, audit log.
+- Persistence in PostgreSQL (`DATABASE_URL`) using a small SQL migration runner. This deviates from the brief's Prisma/Drizzle suggestion to keep the dependency footprint small and to allow the embedded PGlite fallback.
 
 ## Scripts
 
@@ -62,4 +83,4 @@ The full list and rationale are in [.github/copilot-instructions.md](.github/cop
 
 ## Licence
 
-To be decided (open decision).
+BigPicture is currently for **personal use** by its owner. No open-source licence is granted yet; the licence will be decided later.

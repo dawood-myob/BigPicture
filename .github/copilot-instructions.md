@@ -60,9 +60,13 @@ You are a senior full-stack engineer building **BigPicture**, an AI-powered web 
   - **Bring your own key:** BigPicture ships with no provider keys. Customers enter and store their own access keys in the app (company admins, as in Cortexa's AI settings). Keys are encrypted at rest (AES-256-GCM, secret from env), never returned by the API (last 4 characters only) and scrubbed from logs and errors. AI is off until a key is saved. Assumption: keys are per company, not per individual user. Confirm if per-user keys are wanted.
 - **First integration:** Cortexa (`https://cortexa.appitome.au`, REST API `/api/v1` with client-credentials token, plus an MCP server). **On hold:** do not build it until the owner confirms. Keep the integration interface generic so Cortexa can be added later.
 
+- **Licence:** personal use for now (same as Cortexa). The owner will decide the product licence later. Do not add a LICENSE file.
+- **Approval:** the owner approved building all phases (0-8). The Cortexa integration stays on hold: build the generic integration interface but not the Cortexa adapter.
+
 ## Open decisions (ask the user, do not assume)
 
-- Product licence for BigPicture itself (Cortexa has no licence file, only a personal-use note, so there is nothing to inherit)
+- Cortexa integration go-ahead
+- Whether AI keys should also be per individual user
 
 ## Per-phase checklist
 

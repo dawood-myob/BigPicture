@@ -1,10 +1,79 @@
+import type { ReactElement } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './auth';
+import { AccountPage, ChangePasswordPage } from './pages/Account';
+import { DiagramListPage } from './pages/DiagramList';
+import { EditorPage } from './pages/Editor';
+import { Layout } from './pages/Layout';
+import { LoginPage } from './pages/Login';
+import { PlatformPage } from './pages/Platform';
+import { UsersPage } from './pages/Users';
+import { Spinner } from './ui';
+
+function Protected({ children, roles }: { children: ReactElement; roles?: string[] }) {
+  const { user, loading } = useAuth();
+  if (loading) return <Spinner />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (user.mustChangePassword) return <Navigate to="/change-password" replace />;
+  if (roles && !roles.includes(user.role)) return <Navigate to="/" replace />;
+  return children;
+}
+
+function Home() {
+  const { user } = useAuth();
+  return user?.role === 'superadmin' ? <Navigate to="/platform" replace /> : <DiagramListPage />;
+}
+
+function ForcedPasswordChange() {
+  const { user, loading } = useAuth();
+  if (loading) return <Spinner />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (!user.mustChangePassword) return <Navigate to="/" replace />;
+  return <ChangePasswordPage />;
+}
+
 export function App() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center gap-3 p-8">
-      <h1 className="text-4xl font-bold">BigPicture</h1>
-      <p className="text-slate-600">
-        Turn sketches, whiteboard photos and diagrams into professional, editable designs.
-      </p>
-    </main>
+    <AuthProvider>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/change-password" element={<ForcedPasswordChange />} />
+        <Route
+          element={
+            <Protected>
+              <Layout />
+            </Protected>
+          }
+        >
+          <Route path="/" element={<Home />} />
+          <Route
+            path="/diagrams/:id"
+            element={
+              <Protected roles={['admin', 'editor', 'viewer']}>
+                <EditorPage />
+              </Protected>
+            }
+          />
+          <Route
+            path="/users"
+            element={
+              <Protected roles={['admin']}>
+                <UsersPage />
+              </Protected>
+            }
+          />
+          <Route
+            path="/platform"
+            element={
+              <Protected roles={['superadmin']}>
+                <PlatformPage />
+              </Protected>
+            }
+          />
+          <Route path="/account" element={<AccountPage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AuthProvider>
   );
 }
