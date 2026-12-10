@@ -157,8 +157,11 @@ try {
 
     # Skip the rebuild when only docs / samples / deploy scripts changed.
     if ($deployed -and -not $Force) {
-        $changed = @(Invoke-Git @('diff', '--name-only', $deployed, $target) -AllowFail | Where-Object { $_ })
-        $relevant = @($changed | Where-Object { $f = $_; -not ($NoRebuildPatterns | Where-Object { $f -match $_ }) })
+        # Invoke-Git returns the output as ONE array object; ForEach-Object unrolls it into
+        # individual file names (without it, every file was matched as a single item).
+        $changed = @(Invoke-Git @('diff', '--name-only', $deployed, $target) -AllowFail | ForEach-Object { $_ } | Where-Object { $_ })
+        $relevant = @($changed | Where-Object { $f = [string]$_; -not ($NoRebuildPatterns | Where-Object { $f -match $_ }) })
+        Write-Log "$($target.Substring(0,7)): $($changed.Count) files changed, $($relevant.Count) need a rebuild."
         if ($changed.Count -gt 0 -and $relevant.Count -eq 0) {
             Invoke-Git @('reset', '--quiet', '--hard', $target) | Out-Null
             Set-Content $deployedFile $target
