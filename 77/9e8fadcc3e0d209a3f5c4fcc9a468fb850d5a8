@@ -1,0 +1,145 @@
+.env.example
+  s_0ce2831c5537cf::t_252e6f5670d71c 29-46
+.github/copilot-instructions.md
+  s_0ce2831c5537cf::t_d331ce5cd36e2c 63-65,68-69
+.gitignore
+  s_0ce2831c5537cf::t_1402272e4dc03a 10-13
+README.md
+  s_0ce2831c5537cf::t_8998ba0c144172 5,12-13,34-55,86
+apps/api/package.json
+  s_0ce2831c5537cf::t_d904671590e27f 14-20,22-26,30-31
+apps/api/src/app.ts
+  s_0ce2831c5537cf::t_748024cb106043 1-104
+apps/api/src/auth/password.ts
+  s_0ce2831c5537cf::t_6ca947d9a9fd8d 1-42
+apps/api/src/auth/permissions.ts
+  s_0ce2831c5537cf::t_eaf59716ad2b9d 1-28
+apps/api/src/auth/routes.ts
+  s_0ce2831c5537cf::t_ea67a8d0add37d 1-177
+apps/api/src/auth/service.ts
+  s_0ce2831c5537cf::t_f6c5096af5a1ae 1-426
+apps/api/src/bootstrap.ts
+  s_0ce2831c5537cf::t_5d08a72609d710 1-24
+apps/api/src/config.ts
+  s_0ce2831c5537cf::t_b6ca12090c57c5 3-7,10,14,17-26,28-36,49-67
+apps/api/src/context.ts
+  s_0ce2831c5537cf::t_3112231dbabd49 2-3,5-17,19-22,24-25
+apps/api/src/db/connection.ts
+  s_0ce2831c5537cf::t_ee4c524d4b18ed 1-64
+apps/api/src/db/migrations.ts
+  s_0ce2831c5537cf::t_0cecc4bc43835d 1-127
+apps/api/src/db/types.ts
+  s_0ce2831c5537cf::t_ee17d55a7f0a68 1-17
+apps/api/src/lib/audit.ts
+  s_0ce2831c5537cf::t_cb5a8472cbbe5f 1-27
+apps/api/src/lib/errors.ts
+  s_0ce2831c5537cf::t_691b9298ac4be9 1-22
+apps/api/src/lib/http.ts
+  s_0ce2831c5537cf::t_bb35ac9f6b6afa 1-60
+apps/api/src/lib/ids.ts
+  s_0ce2831c5537cf::t_207689f949dd3a 1-16
+apps/api/src/main.ts
+  s_0ce2831c5537cf::t_c0a207c9bbc889 1-2,4,7-17
+apps/api/src/modules/diagrams/routes.ts
+  s_0ce2831c5537cf::t_2e3c0d9a3b6a23 1-116
+apps/api/src/modules/diagrams/service.ts
+  s_0ce2831c5537cf::t_f15c626d6b7035 1-204
+apps/api/src/modules/users/routes.ts
+  s_0ce2831c5537cf::t_e5fb78b2235636 1-227
+apps/api/src/modules/users/service.ts
+  s_0ce2831c5537cf::t_9fb81020f3e028 1-168
+apps/api/src/seed.ts
+  s_0ce2831c5537cf::t_09ce62cb2c4178 1-57
+apps/api/test/auth.test.ts
+  s_0ce2831c5537cf::t_99aefa80dbbfe9 1-211
+apps/api/test/diagrams.test.ts
+  s_0ce2831c5537cf::t_ecc75757ea74b2 1-142
+apps/api/test/helpers.ts
+  s_0ce2831c5537cf::t_826dc113d1dcfb 1-150
+apps/api/tsconfig.json
+  s_0ce2831c5537cf::t_4383e6403e63b4 6
+apps/web/package.json
+  s_0ce2831c5537cf::t_69120fdf01bcf7 14-15,17-20
+apps/web/src/App.tsx
+  s_0ce2831c5537cf::t_6c538b404c73bd 1-34,37-77
+apps/web/src/app.ui.test.tsx
+  s_0ce2831c5537cf::t_93ead29d98c2e4 2,4,6-8,11-70
+apps/web/src/auth.tsx
+  s_0ce2831c5537cf::t_fabcd306095ee2 1-90
+apps/web/src/editor/Inspector.tsx
+  s_0ce2831c5537cf::t_71467f6b8731b5 1-231
+apps/web/src/editor/nodes.tsx
+  s_0ce2831c5537cf::t_e433810fc77dc5 1-59
+apps/web/src/editor/useDiagramEditor.ts
+  s_0ce2831c5537cf::t_7ce9605553b41b 1-272
+apps/web/src/lib/api.test.ts
+  s_0ce2831c5537cf::t_c422c55366565f 1-39
+apps/web/src/lib/api.ts
+  s_0ce2831c5537cf::t_630d7ca0091819 1-69
+apps/web/src/lib/autosave.test.ts
+  s_0ce2831c5537cf::t_fc452dbbb03f48 1-80
+apps/web/src/lib/autosave.ts
+  s_0ce2831c5537cf::t_908cbe7e355206 1-82
+apps/web/src/lib/flow.test.ts
+  s_0ce2831c5537cf::t_4ac728bff2b642 2-3,5-66
+apps/web/src/lib/flow.ts
+  s_0ce2831c5537cf::t_5829364442ee6d 1-135
+apps/web/src/lib/history.test.ts
+  s_0ce2831c5537cf::t_941c9d33bafa68 2-67
+apps/web/src/lib/history.ts
+  s_0ce2831c5537cf::t_812e67388d51d9 1-70
+apps/web/src/lib/types.ts
+  s_0ce2831c5537cf::t_a786a079bf20ce 1-73
+apps/web/src/lib/useResource.ts
+  s_0ce2831c5537cf::t_cf4ec795e762da 1-39
+apps/web/src/main.tsx
+  s_0ce2831c5537cf::t_6194d1f81a54c8 3,14-16
+apps/web/src/pages/Account.tsx
+  s_0ce2831c5537cf::t_a6535d55927c40 1-222
+apps/web/src/pages/DiagramList.tsx
+  s_0ce2831c5537cf::t_810492b23f8f69 1-116
+apps/web/src/pages/Editor.tsx
+  s_0ce2831c5537cf::t_92021e1443dd62 1-222
+apps/web/src/pages/Layout.tsx
+  s_0ce2831c5537cf::t_92d287b8bb840e 1-101
+apps/web/src/pages/Login.tsx
+  s_0ce2831c5537cf::t_bded3e7fe9e42b 1-72
+apps/web/src/pages/Platform.tsx
+  s_0ce2831c5537cf::t_48228e052a31c2 1-127
+apps/web/src/pages/Users.tsx
+  s_0ce2831c5537cf::t_a14b02076330ce 1-190
+apps/web/src/ui.tsx
+  s_0ce2831c5537cf::t_214888516e0bf4 1-124
+eslint.config.js
+  s_0ce2831c5537cf::t_2685a06e1db9bd 15-18
+packages/diagram-model/package.json
+  s_0ce2831c5537cf::t_5eb0fcbc56d719 16-18
+packages/diagram-model/src/index.ts
+  s_0ce2831c5537cf::t_62cb6086138551 1-2
+packages/diagram-model/src/model.test.ts
+  s_0ce2831c5537cf::t_232f3aaca511b3 1-154
+packages/diagram-model/src/ops.ts
+  s_0ce2831c5537cf::t_f939b82f107b24 1-372
+packages/diagram-model/src/schema.ts
+  s_0ce2831c5537cf::t_0262c70170305e 1-164
+pnpm-lock.yaml
+  s_0ce2831c5537cf::t_a17404a11b5b01 218-238,242-256,261-266,279-284,291-299,324-327,420-422,618-620,624-629,642-644,648-650,654-662,711-714,1064-1081,1097-1099,1108-1110,1204-1221,1305-1307,1319-1322,1326-1329,1341-1378,1391-1394,1422-1424,1508-1510,1559-1562,1574-1577,1590-1593,1606-1612,1628-1630,1671-1675,1768-1771,1781-1785,1790-1793,1853-1856,1860-1893,1940-1955,1979-1983,1989-2008,2072-2074,2078-2080,2100-2103,2146-2149,2316-2343,2347-2350,2364-2381,2496-2497,2610-2611,2618-2624,2635-2639,2644-2651,2657-2681,2727-2728,2936-2956,2969-2974,2983-2986,3098-3124,3201-3202,3209-3210,3213-3214,3225-3260,3267-3268,3313-3314,3425-3426,3491-3496,3505-3506,3517-3524,3531-3534,3545-3546,3576-3579,3646-3647,3660-3661,3667-3668,3720-3724,3727-3761,3808-3817,3832-3835,3841-3857,3942-3943,3946-3947,3962-3963,4003-4004,4122-4136,4139-4142,4150-4154
+tsconfig.base.json
+  s_0ce2831c5537cf::t_8a094d66771506 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "779e8fadcc3e0d209a3f5c4fcc9a468fb850d5a8",
+  "prompts": {},
+  "sessions": {
+    "s_0ce2831c5537cf": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "s_0ce2831c5537cf",
+        "model": "unknown"
+      },
+      "human_author": "dawood-myob <dawood.ali@myob.com>"
+    }
+  }
+}
