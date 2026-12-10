@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth';
 import { AccountPage, ChangePasswordPage } from './pages/Account';
+import { AiSettingsPage } from './pages/AiSettings';
 import { DiagramListPage } from './pages/DiagramList';
 import { EditorPage } from './pages/Editor';
 import { Layout } from './pages/Layout';
@@ -59,6 +60,14 @@ export function App() {
             element={
               <Protected roles={['admin']}>
                 <UsersPage />
+              </Protected>
+            }
+          />
+          <Route
+            path="/settings/ai"
+            element={
+              <Protected roles={['admin']}>
+                <AiSettingsPage />
               </Protected>
             }
           />

@@ -1,4 +1,6 @@
+import type { FetchLike } from '@bigpicture/llm';
 import type { AppConfig } from './config.js';
+import type { RateLimiter } from './lib/ratelimit.js';
 import type { Db, Queryable } from './db/types.js';
 import type { Role } from './auth/permissions.js';
 
@@ -20,6 +22,12 @@ export interface AppContext {
   config: AppConfig;
   db: Db;
   now: () => Date;
+  /** AES key for secrets at rest (provider API keys). */
+  secretKey: Buffer;
+  /** Limits AI calls per company. */
+  aiLimiter: RateLimiter;
+  /** Test seam: replaces the network for AI providers. */
+  llmFetch?: FetchLike;
 }
 
 export type { Queryable };

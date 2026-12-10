@@ -2,7 +2,7 @@
 
 AI-powered web app that turns hand-drawn sketches, whiteboard photos and existing diagrams into professional, editable diagrams plus generated documentation. See [Idea.md](Idea.md) for the product vision.
 
-> Status: **Phase 1 (diagram model, editor, auth)**. Later phases are listed in the project brief.
+> Status: **Phase 2 (LLM layer)** on top of Phase 1. Later phases are listed in the project brief.
 
 ## Repository layout
 
@@ -11,7 +11,7 @@ AI-powered web app that turns hand-drawn sketches, whiteboard photos and existin
 | `apps/web`               | React + TypeScript + Vite + Tailwind frontend                      |
 | `apps/api`               | Fastify + TypeScript backend (auth, companies, users, diagrams)    |
 | `packages/diagram-model` | Canonical diagram model: Zod schema and pure operations            |
-| `packages/llm`           | `LLMProvider` interface and adapters (Phase 2)                     |
+| `packages/llm`           | `LLMProvider` interface, adapters, structured output, pricing      |
 | `packages/exporters`     | PNG / SVG / PDF / Mermaid / PlantUML / draw.io exporters (Phase 5) |
 
 Shared packages export TypeScript source directly; Vite and tsup bundle them, so no separate build step is needed during development.
@@ -20,7 +20,7 @@ Shared packages export TypeScript source directly; Vite and tsup bundle them, so
 
 - Node.js 22+
 - [pnpm](https://pnpm.io) 12 (`npm install -g pnpm`)
-- Docker (for local PostgreSQL, Redis and S3-compatible storage)
+- Docker (optional: only for local PostgreSQL, Redis and S3-compatible storage; the app also runs without it using embedded PGlite)
 
 ## Getting started
 
@@ -53,6 +53,15 @@ ADMIN_PASSWORD='Platform-Secret-123' SEED_DEMO=true pnpm dev
 - React Flow editor: pan/zoom, add/edit/delete nodes and edges, grouping, undo/redo, keyboard shortcuts and debounced autosave with optimistic-concurrency conflict handling. Viewers get a read-only editor.
 - Companies with admin/editor/viewer roles, linked accounts across companies, server-side sessions (HttpOnly SameSite=Strict cookie), CSRF header, login lockout, audit log.
 - Persistence in PostgreSQL (`DATABASE_URL`) using a small SQL migration runner. This deviates from the brief's Prisma/Drizzle suggestion to keep the dependency footprint small and to allow the embedded PGlite fallback.
+
+### What Phase 2 provides
+
+- `@bigpicture/llm`: one `LLMProvider` interface with adapters for **OpenAI (GPT)**, **Anthropic (Claude)**, **Azure OpenAI (shown as "Microsoft Copilot")** and **Ollama**. Gemini and Mistral are stubs that report "not implemented". All adapters support images (for sketch recognition) and take an injectable `fetch`, so tests never touch the network.
+- `generateStructured`: asks for JSON, validates it against a Zod schema, and on invalid output feeds the errors back to the model and retries (3 attempts by default), summing token usage.
+- Per-company provider settings under **AI** in the app (admins only). Bring your own key: keys are encrypted with AES-256-GCM (`BP_SECRET_KEY`, bound to company and provider), only a last-4 hint is ever returned, and keys are never logged or audited.
+- Connection test (saved settings or unsaved edits), default-provider switching, per-company rate limit (`AI_RATE_LIMIT_PER_MIN`), and a usage page with token counts and estimated cost. Prices are public list prices and only estimates; unknown models are not costed.
+- Custom endpoints are validated to limit SSRF: https only, no credentials, no private/loopback hosts unless an operator sets `AI_ALLOW_PRIVATE_ENDPOINTS=true` (needed for a local Ollama). DNS rebinding is not covered.
+- AI features in later phases obtain a provider with `getProvider(ctx, user, purpose)`, which tracks usage and rate limits automatically.
 
 ## Scripts
 

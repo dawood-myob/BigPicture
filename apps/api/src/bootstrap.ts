@@ -6,6 +6,8 @@ import { createPgDb, createPgliteDb } from './db/connection.js';
 import { migrate } from './db/migrations.js';
 import type { Db } from './db/types.js';
 import { ensureSuperadmin } from './auth/service.js';
+import { deriveSecretKey } from './lib/crypto.js';
+import { RateLimiter } from './lib/ratelimit.js';
 
 export async function openDb(config: AppConfig): Promise<Db> {
   if (config.DATABASE_URL) return createPgDb(config.DATABASE_URL);
@@ -18,7 +20,13 @@ export async function openDb(config: AppConfig): Promise<Db> {
 export async function createContext(config: AppConfig, db?: Db): Promise<AppContext> {
   const database = db ?? (await openDb(config));
   await migrate(database);
-  const ctx: AppContext = { config, db: database, now: () => new Date() };
+  const ctx: AppContext = {
+    config,
+    db: database,
+    now: () => new Date(),
+    secretKey: deriveSecretKey(config.BP_SECRET_KEY),
+    aiLimiter: new RateLimiter(config.AI_RATE_LIMIT_PER_MIN, 60_000),
+  };
   await ensureSuperadmin(ctx);
   return ctx;
 }

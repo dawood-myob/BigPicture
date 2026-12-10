@@ -10,6 +10,7 @@ import { loadSession } from './auth/service.js';
 import type { AppContext } from './context.js';
 import { HttpError } from './lib/errors.js';
 import { CSRF_HEADER, CSRF_VALUE, SESSION_COOKIE } from './lib/http.js';
+import { aiRoutes } from './modules/ai/routes.js';
 import { diagramRoutes } from './modules/diagrams/routes.js';
 import { userRoutes } from './modules/users/routes.js';
 
@@ -99,6 +100,7 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
   authRoutes(app);
   userRoutes(app);
   diagramRoutes(app);
+  aiRoutes(app);
 
   return app;
 }

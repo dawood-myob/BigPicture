@@ -1,2 +1,11 @@
-/** Placeholder: the LLMProvider interface and adapters are added in Phase 2. */
-export const PACKAGE_NAME = '@bigpicture/llm';
+export * from './types.js';
+export * from './errors.js';
+export { createProvider, validateSettings, testConnection } from './factory.js';
+export type { CreateProviderOptions, ConnectionTestResult } from './factory.js';
+export { generateStructured, extractJson } from './structured.js';
+export type { StructuredOptions, StructuredResult } from './structured.js';
+export { estimateCostUsd, priceFor } from './pricing.js';
+export { assertSafeEndpoint, isPrivateHost } from './endpoint.js';
+export { MockProvider } from './mock.js';
+export type { MockReply } from './mock.js';
+export type { FetchLike } from './http.js';

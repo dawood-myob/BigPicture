@@ -74,6 +74,11 @@ export function Layout() {
                 Users
               </NavLink>
             )}
+            {isAdmin && (
+              <NavLink to="/settings/ai" className={navClass}>
+                AI
+              </NavLink>
+            )}
             {isPlatform && (
               <NavLink to="/platform" className={navClass}>
                 Platform

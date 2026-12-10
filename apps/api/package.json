@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@bigpicture/diagram-model": "workspace:*",
+    "@bigpicture/llm": "workspace:*",
     "@electric-sql/pglite": "^0.6.3",
     "@fastify/cookie": "^11.1.5",
     "@fastify/helmet": "^13.2.1",

@@ -105,7 +105,46 @@ CREATE INDEX ix_audit_target ON audit_log (target_type, target_id, id DESC);
 `,
 };
 
-export const migrations: Migration[] = [core];
+const ai: Migration = {
+  id: 2,
+  name: 'ai',
+  sql: `
+CREATE TABLE ai_providers (
+  company_id TEXT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  provider TEXT NOT NULL,
+  model TEXT,
+  endpoint TEXT,
+  deployment TEXT,
+  api_version TEXT,
+  key_enc TEXT,
+  key_hint TEXT,
+  is_default BOOLEAN NOT NULL DEFAULT false,
+  updated_by TEXT,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (company_id, provider)
+);
+CREATE UNIQUE INDEX ux_ai_default ON ai_providers (company_id) WHERE is_default;
+
+CREATE TABLE ai_usage (
+  id BIGSERIAL PRIMARY KEY,
+  company_id TEXT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  user_id TEXT,
+  provider TEXT NOT NULL,
+  model TEXT,
+  purpose TEXT NOT NULL,
+  input_tokens INTEGER NOT NULL DEFAULT 0,
+  output_tokens INTEGER NOT NULL DEFAULT 0,
+  cost_usd NUMERIC(12,6),
+  ok BOOLEAN NOT NULL,
+  error_kind TEXT,
+  duration_ms INTEGER,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_ai_usage_company ON ai_usage (company_id, created_at DESC);
+`,
+};
+
+export const migrations: Migration[] = [core, ai];
 
 export async function migrate(db: Db): Promise<number> {
   await db.exec(
