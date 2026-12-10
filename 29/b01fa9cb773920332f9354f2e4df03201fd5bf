@@ -1,0 +1,79 @@
+.github/copilot-instructions.md
+  s_c798f2adea2bc4::t_a44276bce54130 69-71
+README.md
+  s_c798f2adea2bc4::t_dca1cb79c4f5e8 5,116-124
+apps/api/package.json
+  s_c798f2adea2bc4::t_64786395b37dec 33
+apps/api/src/app.ts
+  s_c798f2adea2bc4::t_18d2df09f68845 15,19,149-150
+apps/api/src/db/migrations.ts
+  s_c798f2adea2bc4::t_3033cd382f7744 328-352,361
+apps/api/src/modules/derive/artefacts.ts
+  s_c798f2adea2bc4::t_809c07969da063 1-557
+apps/api/src/modules/derive/routes.ts
+  s_c798f2adea2bc4::t_496e5ec9ddc461 1-104
+apps/api/src/modules/derive/service.ts
+  s_c798f2adea2bc4::t_f42dff3325cddf 1-219
+apps/api/src/modules/knowledge/graph.ts
+  s_c798f2adea2bc4::t_be9935831ffa44 1-224
+apps/api/src/modules/knowledge/routes.ts
+  s_c798f2adea2bc4::t_18608a26e9528b 1-18
+apps/api/src/modules/openapi/spec.ts
+  s_c798f2adea2bc4::t_46c3f7a4bcc167 6,121-144
+apps/api/test/derive.test.ts
+  s_c798f2adea2bc4::t_85366e92539fbb 1-302
+apps/api/test/knowledge.test.ts
+  s_c798f2adea2bc4::t_53a8ec3ad4a692 1-139
+apps/web/src/App.tsx
+  s_c798f2adea2bc4::t_9204ba4fb1f913 7,13,79-94
+apps/web/src/app.ui.test.tsx
+  s_c798f2adea2bc4::t_1c439b7ae3f837 8,51-79
+apps/web/src/icons.tsx
+  s_c798f2adea2bc4::t_0b8028cce98819 70-77
+apps/web/src/lib/Markdown.test.tsx
+  s_c798f2adea2bc4::t_628191b30bcc63 26-48
+apps/web/src/lib/Markdown.tsx
+  s_c798f2adea2bc4::t_a54065f6432bbf 3,55-88,121
+apps/web/src/lib/types.ts
+  s_c798f2adea2bc4::t_bd3a05de3a50d5 134-177
+apps/web/src/pages/Artefacts.tsx
+  s_c798f2adea2bc4::t_e3b033bdb05b90 1-241
+apps/web/src/pages/Editor.tsx
+  s_c798f2adea2bc4::t_c9b4570def776c 199-201
+apps/web/src/pages/Knowledge.tsx
+  s_c798f2adea2bc4::t_187d632b89ecf2 1-99
+apps/web/src/pages/Shell.tsx
+  s_c798f2adea2bc4::t_b278707f445bff 73
+e2e/sketch-to-export.spec.ts
+  s_c798f2adea2bc4::t_7c7970dbc8a314 69,87-104
+packages/llm/src/llm.test.ts
+  s_c798f2adea2bc4::t_3ac61d0c4f600c 184-253
+packages/llm/src/providers/anthropic.ts
+  s_c798f2adea2bc4::t_018a69448d8bc7 3,43-47
+packages/llm/src/providers/azure.ts
+  s_c798f2adea2bc4::t_d86b0c28e5d3b6 4,45-49
+packages/llm/src/providers/openai.ts
+  s_c798f2adea2bc4::t_1ad0817e753d44 4,43-47
+packages/llm/src/temperature.ts
+  s_c798f2adea2bc4::t_6532985aca1017 1-25
+pnpm-lock.yaml
+  s_c798f2adea2bc4::t_b98a3e63206b3d 217,278-280,296,302,2657-2661,3632-3640,4440,4447,4668,4679,4756-4792,4839-4840
+scripts/smoke.mjs
+  s_c798f2adea2bc4::t_e40b7c54ed8e10 296-313
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "29b01fa9cb773920332f9354f2e4df03201fd5bf",
+  "prompts": {},
+  "sessions": {
+    "s_c798f2adea2bc4": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "s_c798f2adea2bc4",
+        "model": "unknown"
+      },
+      "human_author": "dawood-myob <dawood.ali@myob.com>"
+    }
+  }
+}
