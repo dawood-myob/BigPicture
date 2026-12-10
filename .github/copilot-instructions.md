@@ -56,13 +56,13 @@ You are a senior full-stack engineer building **BigPicture**, an AI-powered web 
   - **Linked accounts:** one person can have one account per company, and the accounts can be linked for one-click company switching. A switch creates a new session and revokes the old one. Resetting, disabling or deleting an account unlinks it. Super-admins cannot be linked.
   - Every query is scoped by the company ID from the session, never from the request, and this is covered by tenant-isolation tests.
   - **OAuth/OIDC sign-in is "maybe" later.** Keep the auth layer pluggable, but do not build it until asked.
-- **AI providers:** Claude (Anthropic), GPT (OpenAI) and Microsoft Copilot. Microsoft Copilot means Azure OpenAI / Azure AI Foundry (endpoint, key, deployment name, API version), because M365 Copilot has no API-key access. Gemini, Mistral and Ollama stay as stubs. Provider settings are per company and API keys are encrypted at rest.
+- **AI providers:** implement **all three fully in Phase 2**, as in Cortexa: Claude (Anthropic), GPT (OpenAI) and Microsoft Copilot. Microsoft Copilot means Azure OpenAI / Azure AI Foundry (endpoint, key, deployment name, API version), because M365 Copilot has no API-key access. Gemini, Mistral and Ollama stay as stubs. Provider settings are per company and API keys are encrypted at rest.
+  - **Bring your own key:** BigPicture ships with no provider keys. Customers enter and store their own access keys in the app (company admins, as in Cortexa's AI settings). Keys are encrypted at rest (AES-256-GCM, secret from env), never returned by the API (last 4 characters only) and scrubbed from logs and errors. AI is off until a key is saved. Assumption: keys are per company, not per individual user. Confirm if per-user keys are wanted.
 - **First integration:** Cortexa (`https://cortexa.appitome.au`, REST API `/api/v1` with client-credentials token, plus an MCP server). **On hold:** do not build it until the owner confirms. Keep the integration interface generic so Cortexa can be added later.
 
 ## Open decisions (ask the user, do not assume)
 
-- Product licence for BigPicture itself
-- Which provider to implement fully first (Claude, GPT or Azure OpenAI)
+- Product licence for BigPicture itself (Cortexa has no licence file, only a personal-use note, so there is nothing to inherit)
 
 ## Per-phase checklist
 

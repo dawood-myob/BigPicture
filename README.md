@@ -55,7 +55,7 @@ The S3-compatible store is **SeaweedFS** (Apache-2.0). MinIO, named in the origi
 
 - **URL:** `https://bigpicture.appitome.au` (deployment pipeline is managed separately).
 - **Sign-in:** username and password per company, in the same model as Cortexa: a platform super-admin creates companies, company admins manage their users (admin, editor, viewer), and one person's accounts in several companies can be linked for one-click switching. OAuth/OIDC may be added later.
-- **AI providers:** Claude, GPT and Microsoft Copilot (Azure OpenAI), configured per company.
+- **AI providers:** Claude, GPT and Microsoft Copilot (Azure OpenAI), all implemented fully and configured per company. Bring your own key: customers store their own access keys (encrypted at rest); BigPicture supplies none.
 - **Integrations:** Cortexa (`https://cortexa.appitome.au`) is the planned first integration and is **on hold** until confirmed.
 
 The full list and rationale are in [.github/copilot-instructions.md](.github/copilot-instructions.md).
