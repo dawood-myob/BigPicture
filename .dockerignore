@@ -12,3 +12,7 @@ samples
 Idea.md
 *.md
 !README.md
+
+# Deploy scripts are not part of the image
+deploy
+ci.env

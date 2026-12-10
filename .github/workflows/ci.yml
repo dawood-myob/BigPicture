@@ -1,9 +1,11 @@
+# CI: runs on every push to main and every PR. Gates deployment (see deploy/README.md).
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -44,8 +46,37 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+  # Builds the production image and starts the full production stack (app, PostgreSQL,
+  # Redis, S3) exactly as the home server runs it, then checks /api/health.
+  # The deploy agent on the home PC (deploy/bigpicture-autodeploy.ps1) only deploys a
+  # commit to bigpicture.appitome.au after this whole workflow has succeeded for it.
   image:
+    needs: [ci]
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t bigpicture:ci .
+      - name: Throwaway settings for the smoke test
+        run: |
+          {
+            echo "ADMIN_PASSWORD=Ci-Only-Password-123"
+            echo "BP_SECRET_KEY=$(openssl rand -hex 32)"
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
+            echo "S3_ACCESS_KEY=bigpicture"
+            echo "S3_SECRET_KEY=$(openssl rand -hex 16)"
+            echo "APP_PORT=3000"
+            echo "BIGPICTURE_TAG=ci"
+          } > ci.env
+      - name: Build and start the production stack
+        run: docker compose -p bpci -f docker-compose.prod.yml --env-file ci.env up -d --build
+      - name: Smoke test /api/health
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/api/health; then echo; echo healthy; exit 0; fi
+            sleep 3
+          done
+          docker compose -p bpci -f docker-compose.prod.yml --env-file ci.env ps
+          docker compose -p bpci -f docker-compose.prod.yml --env-file ci.env logs --tail 80 app
+          exit 1
+      - if: always()
+        run: docker compose -p bpci -f docker-compose.prod.yml --env-file ci.env down -v || true

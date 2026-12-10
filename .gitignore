@@ -11,3 +11,4 @@ coverage/
 # Embedded database / local data
 data/
 apps/api/data/
+ci.env

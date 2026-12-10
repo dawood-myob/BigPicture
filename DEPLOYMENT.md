@@ -131,4 +131,4 @@ Migrations are applied automatically and only move forward, so take a backup fir
 
 ## Not covered here
 
-CI/CD pipelines are managed separately and are not part of this repository's setup. The Cortexa integration is on hold.
+CI/CD for bigpicture.appitome.au (GitHub Actions + a pull-based deploy agent on the home PC) is described in [deploy/README.md](deploy/README.md). The Cortexa integration is on hold.
