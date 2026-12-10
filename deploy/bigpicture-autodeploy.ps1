@@ -161,7 +161,9 @@ try {
         # individual file names (without it, every file was matched as a single item).
         $changed = @(Invoke-Git @('diff', '--name-only', $deployed, $target) -AllowFail | ForEach-Object { $_ } | Where-Object { $_ })
         $relevant = @($changed | Where-Object { $f = [string]$_; -not ($NoRebuildPatterns | Where-Object { $f -match $_ }) })
-        Write-Log "$($target.Substring(0,7)): $($changed.Count) files changed, $($relevant.Count) need a rebuild."
+        if ((Read-State $pendingFile) -notlike "*$target") {   # once per commit, not every run while CI is pending
+            Write-Log "$short has $($changed.Count) changed files; $($relevant.Count) need a rebuild."
+        }
         if ($changed.Count -gt 0 -and $relevant.Count -eq 0) {
             Invoke-Git @('reset', '--quiet', '--hard', $target) | Out-Null
             Set-Content $deployedFile $target
