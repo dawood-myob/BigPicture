@@ -1,0 +1,103 @@
+.editorconfig
+  s_2dbca8d3f4a20f::t_76b8b274192ddf 1-8
+.env.example
+  s_2dbca8d3f4a20f::t_4e2fb38de83fda 1-24
+.github/copilot-instructions.md
+  s_2dbca8d3f4a20f::t_53982e8244ad21 1-64
+.github/workflows/ci.yml
+  s_2dbca8d3f4a20f::t_d06707bd07f615 1-26
+.gitignore
+  s_2dbca8d3f4a20f::t_b597f83030bfe8 1-9
+.prettierignore
+  s_2dbca8d3f4a20f::t_df25b7f1c5b973 1-5
+.prettierrc.json
+  s_2dbca8d3f4a20f::t_779cbe7002d645 1-6
+Idea.md
+  s_2dbca8d3f4a20f::t_8a603702f35784 1-262
+README.md
+  s_2dbca8d3f4a20f::t_963c5686bbc87e 1-56
+apps/api/package.json
+  s_2dbca8d3f4a20f::t_6d92b4fbe66be7 1-22
+apps/api/src/config.test.ts
+  s_2dbca8d3f4a20f::t_492efc65d228e2 1-18
+apps/api/src/config.ts
+  s_2dbca8d3f4a20f::t_e20333af747b29 1-23
+apps/api/src/main.ts
+  s_2dbca8d3f4a20f::t_cbf05a09e4bd4f 1-12
+apps/api/src/server.test.ts
+  s_2dbca8d3f4a20f::t_9a9bb293a7d304 1-12
+apps/api/src/server.ts
+  s_2dbca8d3f4a20f::t_b3dae495ed8af6 1-12
+apps/api/tsconfig.json
+  s_2dbca8d3f4a20f::t_8dc5e8505cb3da 1-7
+apps/api/tsup.config.ts
+  s_2dbca8d3f4a20f::t_daac45c7d0d93c 1-10
+apps/web/index.html
+  s_2dbca8d3f4a20f::t_5c9042796faf5d 1-12
+apps/web/package.json
+  s_2dbca8d3f4a20f::t_ea4c31d6406d69 1-26
+apps/web/src/App.test.tsx
+  s_2dbca8d3f4a20f::t_9706712a8ac4b5 1-9
+apps/web/src/App.tsx
+  s_2dbca8d3f4a20f::t_785eb5ff087dcf 1-10
+apps/web/src/index.css
+  s_2dbca8d3f4a20f::t_0c17d6b48ebca7 1
+apps/web/src/main.tsx
+  s_2dbca8d3f4a20f::t_42d18464455da9 1-15
+apps/web/tsconfig.json
+  s_2dbca8d3f4a20f::t_5aabc060684357 1-9
+apps/web/vite.config.ts
+  s_2dbca8d3f4a20f::t_60a98618ee7e3c 1-20
+docker-compose.yml
+  s_2dbca8d3f4a20f::t_e7e0da954220e6 1-52
+eslint.config.js
+  s_2dbca8d3f4a20f::t_d7f8cace5b1aac 1-27
+package.json
+  s_2dbca8d3f4a20f::t_baf4d681447901 1-31
+packages/diagram-model/package.json
+  s_2dbca8d3f4a20f::t_c79bb318447004 1-17
+packages/diagram-model/src/index.test.ts
+  s_2dbca8d3f4a20f::t_283b9d8f15587f 1-8
+packages/diagram-model/src/index.ts
+  s_2dbca8d3f4a20f::t_7015f80ee4ef85 1-2
+packages/diagram-model/tsconfig.json
+  s_2dbca8d3f4a20f::t_f3d34956b4ed72 1-4
+packages/exporters/package.json
+  s_2dbca8d3f4a20f::t_570045ba1cd861 1-17
+packages/exporters/src/index.test.ts
+  s_2dbca8d3f4a20f::t_463c5119951b8a 1-8
+packages/exporters/src/index.ts
+  s_2dbca8d3f4a20f::t_c8622d79bcec0d 1-2
+packages/exporters/tsconfig.json
+  s_2dbca8d3f4a20f::t_f4b3df65bf3199 1-4
+packages/llm/package.json
+  s_2dbca8d3f4a20f::t_d6b7e993824e75 1-17
+packages/llm/src/index.test.ts
+  s_2dbca8d3f4a20f::t_ab8a562d76fb40 1-8
+packages/llm/src/index.ts
+  s_2dbca8d3f4a20f::t_fad00a6684c614 1-2
+packages/llm/tsconfig.json
+  s_2dbca8d3f4a20f::t_41ef41dfb0f67f 1-4
+pnpm-lock.yaml
+  s_2dbca8d3f4a20f::t_89a63b96542b11 1-3486
+pnpm-workspace.yaml
+  s_2dbca8d3f4a20f::t_8588796eef79e7 1-5
+tsconfig.base.json
+  s_2dbca8d3f4a20f::t_cb5104fd7c7f2d 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5226f441c1f2e0f76a441db7f567aee61c9a95af",
+  "prompts": {},
+  "sessions": {
+    "s_2dbca8d3f4a20f": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "s_2dbca8d3f4a20f",
+        "model": "unknown"
+      },
+      "human_author": "dawood-myob <dawood.ali@myob.com>"
+    }
+  }
+}
