@@ -1,0 +1,55 @@
+.env.production.example
+  s_4525f9456dba19::t_a40312a91ecd0b 1-21
+DEPLOYMENT.md
+  s_4525f9456dba19::t_21fde30833d2ea 1-134
+README.md
+  s_4525f9456dba19::t_5e1afde774a556 5,74-82,93-94
+apps/api/src/app.ts
+  s_4525f9456dba19::t_667695fc8cf228 15,107
+apps/api/src/db/migrations.ts
+  s_4525f9456dba19::t_82dc2fb07a4966 176-214
+apps/api/src/modules/insights/routes.ts
+  s_4525f9456dba19::t_734403e4f8e8a6 1-95
+apps/api/src/modules/insights/service.ts
+  s_4525f9456dba19::t_c0388e243674f3 1-359
+apps/api/test/insights.test.ts
+  s_4525f9456dba19::t_5fea35dd467e68 1-210
+apps/web/src/App.tsx
+  s_4525f9456dba19::t_f7d3ec8ef3b9be 10,61-68
+apps/web/src/lib/Markdown.test.tsx
+  s_4525f9456dba19::t_4f2193d3bf7938 1-29
+apps/web/src/lib/Markdown.tsx
+  s_4525f9456dba19::t_fbfff3f94e66ef 1-98
+apps/web/src/lib/types.ts
+  s_4525f9456dba19::t_210707563faff0 100-126
+apps/web/src/pages/Editor.tsx
+  s_4525f9456dba19::t_8aa2b7459be223 2,119-124
+apps/web/src/pages/Insights.tsx
+  s_4525f9456dba19::t_10fb7e8e780256 1-332
+docker-compose.prod.yml
+  s_4525f9456dba19::t_947cf97c7f7a18 1-80
+packages/diagram-model/src/describe.ts
+  s_4525f9456dba19::t_d410f307688c22 1-201
+packages/diagram-model/src/documentation.ts
+  s_4525f9456dba19::t_86971054355333 1-162
+packages/diagram-model/src/index.ts
+  s_4525f9456dba19::t_e792ba8d600c11 4-5
+packages/diagram-model/src/insight.test.ts
+  s_4525f9456dba19::t_b4d286fa325565 1-176
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a0cb821268e4f9413315e88bba36ce01e7adb868",
+  "prompts": {},
+  "sessions": {
+    "s_4525f9456dba19": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "s_4525f9456dba19",
+        "model": "unknown"
+      },
+      "human_author": "dawood-myob <dawood.ali@myob.com>"
+    }
+  }
+}
