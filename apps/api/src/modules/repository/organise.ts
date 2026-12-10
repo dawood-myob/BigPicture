@@ -150,8 +150,8 @@ export async function setTags(
   return tags.sort();
 }
 
-const categoryBody = z.object({ name: z.string().trim().min(1).max(80) });
-const tagsBody = z.object({ tags: z.array(z.string().max(80)).max(50) });
+export const categoryBody = z.object({ name: z.string().trim().min(1).max(80) });
+export const tagsBody = z.object({ tags: z.array(z.string().max(80)).max(50) });
 
 export function organiseRoutes(app: FastifyInstance): void {
   const { ctx } = app;

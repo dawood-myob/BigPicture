@@ -5,6 +5,8 @@ export type { CreateProviderOptions, ConnectionTestResult } from './factory.js';
 export { generateStructured, extractJson } from './structured.js';
 export type { StructuredOptions, StructuredResult } from './structured.js';
 export { estimateCostUsd, priceFor } from './pricing.js';
+export { listModels } from './models.js';
+export type { ListModelsOptions, ModelList, ModelOption } from './models.js';
 export { assertSafeEndpoint, isPrivateHost } from './endpoint.js';
 export { MockProvider } from './mock.js';
 export type { MockReply } from './mock.js';

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api, errorMessage } from '../lib/api';
 import type { Company } from '../lib/types';
 import { useResource } from '../lib/useResource';
-import { Badge, Button, Card, ErrorText, Field, Input, Spinner } from '../ui';
+import { Badge, Button, Card, ErrorText, Field, Input, PageHeader, Spinner } from '../ui';
 import { UserAdmin } from './Users';
 
 export function PlatformPage() {
@@ -46,8 +46,8 @@ export function PlatformPage() {
   if (!companies) return error ? <ErrorText>{error}</ErrorText> : <Spinner />;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 p-4">
-      <h1 className="text-xl font-semibold">Platform administration</h1>
+    <div className="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
+      <PageHeader title="Platform administration" />
       <ErrorText>{error}</ErrorText>
       <Card title="Companies">
         <ul className="divide-y divide-slate-100">

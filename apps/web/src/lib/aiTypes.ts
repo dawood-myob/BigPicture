@@ -28,6 +28,12 @@ export interface AiTestResult {
   latencyMs: number;
 }
 
+export interface ModelList {
+  models: Array<{ id: string; label: string }>;
+  source: 'live' | 'suggested';
+  message?: string;
+}
+
 export interface AiUsage {
   days: number;
   totals: {

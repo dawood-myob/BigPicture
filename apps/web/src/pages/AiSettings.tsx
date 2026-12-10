@@ -1,8 +1,14 @@
 import { useState } from 'react';
-import type { AiProviderView, AiTestResult, AiUsage, SettingField } from '../lib/aiTypes';
+import type {
+  AiProviderView,
+  AiTestResult,
+  AiUsage,
+  ModelList,
+  SettingField,
+} from '../lib/aiTypes';
 import { api, errorMessage } from '../lib/api';
 import { useResource } from '../lib/useResource';
-import { Badge, Button, Card, ErrorText, Field, Input, Select, Spinner } from '../ui';
+import { Badge, Button, Card, ErrorText, Field, Input, PageHeader, Select, Spinner } from '../ui';
 
 const LABELS: Record<SettingField, string> = {
   apiKey: 'API key',
@@ -13,16 +19,124 @@ const LABELS: Record<SettingField, string> = {
 };
 
 const HINTS: Partial<Record<string, Partial<Record<SettingField, string>>>> = {
-  openai: { model: 'For example gpt-4o', endpoint: 'Optional: an OpenAI-compatible base URL' },
-  anthropic: { model: 'For example claude-sonnet-4-20250514' },
+  openai: { endpoint: 'Optional: an OpenAI-compatible base URL' },
   copilot: {
     endpoint: 'https://<your-resource>.openai.azure.com',
     deployment: 'The name of your model deployment',
-    model: 'Optional: the underlying model, used for cost estimates',
     apiVersion: 'Optional: defaults to 2024-10-21',
   },
-  ollama: { model: 'For example llava', endpoint: 'Defaults to http://localhost:11434' },
+  ollama: { endpoint: 'Defaults to http://localhost:11434' },
 };
+
+const CUSTOM = '__custom__';
+
+/**
+ * A dropdown of the models the provider offers, fetched with the key typed above (or the saved
+ * one). The list reloads when the key or endpoint changes, or when Refresh is pressed.
+ */
+function ModelPicker({
+  provider,
+  value,
+  onChange,
+  apiKey,
+  endpoint,
+  seed,
+  onRefresh,
+}: {
+  provider: AiProviderView;
+  value: string;
+  onChange: (model: string) => void;
+  apiKey: string;
+  endpoint: string;
+  seed: number;
+  onRefresh: () => void;
+}) {
+  const [custom, setCustom] = useState(false);
+  const res = useResource(async () => {
+    const body: Record<string, string> = {};
+    if (apiKey.trim()) body.apiKey = apiKey.trim();
+    if (endpoint.trim()) body.endpoint = endpoint.trim();
+    const list = await api.post<ModelList>(`/api/ai/providers/${provider.id}/models`, body);
+    return { ...list, seed };
+  }, `models-${provider.id}-${seed}`);
+
+  const list = res.data;
+  const pending = !res.error && (!list || list.seed !== seed);
+  const options = list?.models ?? [];
+  const known = options.some((m) => m.id === value);
+  const label = provider.id === 'copilot' ? 'Model (for cost estimates)' : 'Model';
+  const showText = custom || (!!list && value !== '' && !known && options.length === 0);
+
+  return (
+    <div className="flex flex-col gap-1.5 sm:col-span-2">
+      <Field label={label}>
+        <div className="flex gap-2">
+          {showText ? (
+            <Input
+              value={value}
+              onChange={(e) => onChange(e.target.value)}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="Model id"
+              aria-label="Custom model id"
+            />
+          ) : (
+            <Select
+              value={value}
+              disabled={pending && options.length === 0}
+              onChange={(e) => {
+                if (e.target.value === CUSTOM) {
+                  setCustom(true);
+                  onChange('');
+                } else {
+                  onChange(e.target.value);
+                }
+              }}
+            >
+              <option value="">
+                {pending && options.length === 0 ? 'Loading models…' : 'Select a model'}
+              </option>
+              {value !== '' && !known && <option value={value}>{value} (current)</option>}
+              {options.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.label}
+                </option>
+              ))}
+              <option value={CUSTOM}>Other… (type an id)</option>
+            </Select>
+          )}
+          {showText && options.length > 0 && (
+            <Button variant="secondary" onClick={() => setCustom(false)}>
+              List
+            </Button>
+          )}
+          <Button
+            variant="secondary"
+            onClick={onRefresh}
+            disabled={pending}
+            aria-label="Refresh model list"
+          >
+            {pending ? 'Loading…' : 'Refresh'}
+          </Button>
+        </div>
+      </Field>
+      {res.error && <p className="text-xs text-red-600">{res.error}</p>}
+      {list && !pending && (
+        <p className="text-xs leading-snug text-slate-500">
+          {list.source === 'live'
+            ? `${options.length} models available from ${provider.label}.`
+            : (list.message ?? 'Showing suggested models.')}
+        </p>
+      )}
+      {provider.supportsVision && (
+        <p className="text-xs leading-snug text-slate-500">
+          Sketch recognition needs a model that can read images.
+        </p>
+      )}
+    </div>
+  );
+}
 
 type Form = Record<SettingField, string>;
 
@@ -48,7 +162,9 @@ function ProviderCard({
   const [notice, setNotice] = useState('');
   const [test, setTest] = useState<AiTestResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const [seed, setSeed] = useState(0);
   const fields = [...provider.required, ...provider.optional];
+  const refreshModels = () => setSeed((n) => n + 1);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -120,25 +236,47 @@ function ProviderCard({
           }}
           className="grid gap-3 sm:grid-cols-2"
         >
-          {fields.map((f) => (
-            <Field
-              key={f}
-              label={`${LABELS[f]}${provider.required.includes(f) ? '' : ' (optional)'}`}
-              hint={
-                f === 'apiKey' && provider.settings?.hasKey
-                  ? `Stored key ${provider.settings.keyHint ?? ''}. Leave blank to keep it.`
-                  : HINTS[provider.id]?.[f]
-              }
-            >
-              <Input
-                type={f === 'apiKey' ? 'password' : 'text'}
-                autoComplete="off"
-                spellCheck={false}
-                value={form[f]}
-                onChange={(e) => setForm({ ...form, [f]: e.target.value })}
+          {fields.map((f) =>
+            f === 'model' ? (
+              <ModelPicker
+                key={f}
+                provider={provider}
+                value={form.model}
+                onChange={(model) => setForm((cur) => ({ ...cur, model }))}
+                apiKey={form.apiKey}
+                endpoint={form.endpoint}
+                seed={seed}
+                onRefresh={refreshModels}
               />
-            </Field>
-          ))}
+            ) : (
+              <Field
+                key={f}
+                label={`${LABELS[f]}${provider.required.includes(f) ? '' : ' (optional)'}`}
+                hint={
+                  f === 'apiKey' && provider.settings?.hasKey
+                    ? `Stored key ${provider.settings.keyHint ?? ''}. Leave blank to keep it.`
+                    : HINTS[provider.id]?.[f]
+                }
+              >
+                <Input
+                  type={f === 'apiKey' ? 'password' : 'text'}
+                  autoComplete={f === 'apiKey' ? 'new-password' : 'off'}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  value={form[f]}
+                  onChange={(e) => setForm({ ...form, [f]: e.target.value })}
+                  onBlur={
+                    f === 'apiKey' || f === 'endpoint'
+                      ? (e) => {
+                          if (e.target.value.trim() !== '') refreshModels();
+                        }
+                      : undefined
+                  }
+                />
+              </Field>
+            ),
+          )}
           <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
             <Button type="submit" disabled={busy}>
               Save
@@ -257,13 +395,11 @@ export function AiSettingsPage() {
   );
   const providers = res.data?.providers ?? [];
   return (
-    <div className="mx-auto max-w-3xl space-y-4 p-4">
-      <h1 className="text-xl font-semibold">AI settings</h1>
-      <p className="text-sm text-slate-600">
-        BigPicture does not supply AI access. Add your own key for one or more providers; keys are
-        encrypted at rest and never shown again. The default provider is used for sketch
-        recognition, documentation and the design assistant.
-      </p>
+    <div className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+      <PageHeader
+        title="AI providers"
+        description="BigPicture does not supply AI access. Add your own key for one or more providers; keys are encrypted at rest and never shown again. The default provider is used for sketch recognition, documentation and the design assistant."
+      />
       <ErrorText>{res.error}</ErrorText>
       {!res.data && !res.error && <Spinner />}
       {providers.map((p) => (

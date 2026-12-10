@@ -17,7 +17,7 @@ import { canWrite, type SketchDetail } from '../lib/types';
 import { useResource } from '../lib/useResource';
 import { AmbiguityPanel } from '../editor/AmbiguityPanel';
 import { nodeTypes } from '../editor/nodes';
-import { Badge, Button, ErrorText, Field, Input, Spinner } from '../ui';
+import { Badge, Button, ErrorText, Field, Input, PageHeader, Spinner } from '../ui';
 
 function ReviewWorkspace({ sketch, readOnly }: { sketch: SketchDetail; readOnly: boolean }) {
   const navigate = useNavigate();
@@ -153,19 +153,21 @@ export function SketchReviewPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-3 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <Link to="/sketches" className="text-sm text-indigo-700 hover:underline">
-            ← All sketches
-          </Link>
-          <h1 className="text-xl font-semibold">{sketch?.title ?? 'Sketch'}</h1>
-        </div>
-        {sketch?.status === 'review' && writable && (
-          <Button variant="secondary" onClick={() => void retry()}>
-            Analyse again
-          </Button>
-        )}
+    <div className="mx-auto max-w-7xl space-y-3 p-4 sm:p-6">
+      <div className="space-y-2">
+        <Link to="/sketches" className="text-sm text-indigo-700 hover:underline">
+          ← All sketches
+        </Link>
+        <PageHeader
+          title={sketch?.title ?? 'Sketch'}
+          actions={
+            sketch?.status === 'review' && writable ? (
+              <Button variant="secondary" onClick={() => void retry()}>
+                Analyse again
+              </Button>
+            ) : undefined
+          }
+        />
       </div>
       <ErrorText>{error || res.error}</ErrorText>
       {!sketch ? (

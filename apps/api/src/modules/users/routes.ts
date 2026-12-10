@@ -16,7 +16,7 @@ import {
 const role = z.enum(['admin', 'editor', 'viewer']);
 
 const newUser = z.object({
-  username: z.string().min(3).max(50),
+  username: z.string().min(3).max(100),
   displayName: z.string().max(100).optional(),
   role,
   password: z.string().min(1).max(200),

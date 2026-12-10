@@ -7,6 +7,7 @@ import { badRequest, conflict, forbidden, notFound } from '../../lib/errors.js';
 import { companyUser, guard, parse } from '../../lib/http.js';
 import { newId } from '../../lib/ids.js';
 import { loadDiagram, snapshot, toDiagramDto, type DiagramRow } from '../diagrams/service.js';
+import { dispatch } from '../integrations/service.js';
 
 export type Status = DiagramRow['status'];
 
@@ -39,17 +40,17 @@ export function checkTransition(
   };
 }
 
-const statusBody = z.object({
+export const statusBody = z.object({
   to: z.enum(['draft', 'in_review', 'approved']),
   /** The version the reviewer looked at; protects against approving something that just changed. */
   version: z.number().int().positive(),
   note: z.string().trim().max(1000).optional(),
 });
-const commentBody = z.object({
+export const commentBody = z.object({
   body: z.string().trim().min(1).max(2000),
   nodeId: z.string().min(1).max(100).optional(),
 });
-const resolveBody = z.object({ resolved: z.boolean() });
+export const resolveBody = z.object({ resolved: z.boolean() });
 
 interface CommentRow {
   id: string;
@@ -79,8 +80,10 @@ export async function changeStatus(
   id: string,
   input: z.infer<typeof statusBody>,
 ): Promise<DiagramRow> {
-  return ctx.db.tx(async (q) => {
+  const from = { status: '' };
+  const row = await ctx.db.tx(async (q) => {
     const current = await loadDiagram(q, user.companyId, id, true);
+    from.status = current.status;
     const verdict = checkTransition(current.status, input.to, can(user.role, 'diagrams.approve'));
     if (!verdict.ok) {
       throw verdict.status === 403 ? forbidden(verdict.message) : badRequest(verdict.message);
@@ -116,6 +119,11 @@ export async function changeStatus(
     });
     return row;
   });
+  const change = { from: from.status, to: input.to, note: input.note || null };
+  void dispatch(ctx, user.companyId, 'diagram.status_changed', user.displayName, row, change);
+  if (input.to === 'approved')
+    void dispatch(ctx, user.companyId, 'diagram.approved', user.displayName, row, change);
+  return row;
 }
 
 export function reviewRoutes(app: FastifyInstance): void {

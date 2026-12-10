@@ -4,7 +4,7 @@ import { api, errorMessage } from '../lib/api';
 import { canWrite, type SketchStatus, type SketchSummary } from '../lib/types';
 import { useResource } from '../lib/useResource';
 import { useAuth } from '../auth';
-import { Badge, Button, Card, ErrorText, Spinner } from '../ui';
+import { Badge, Button, Card, ErrorText, PageHeader, Spinner } from '../ui';
 
 const ACCEPT = ['image/png', 'image/jpeg', 'image/webp'];
 const MAX_MB = 10;
@@ -92,12 +92,11 @@ export function SketchesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 p-4">
-      <h1 className="text-xl font-semibold">Sketches</h1>
-      <p className="text-sm text-slate-600">
-        Upload a photo of a whiteboard or a hand-drawn diagram. The AI proposes a diagram and asks
-        you to confirm anything it is unsure about before it is created.
-      </p>
+    <div className="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
+      <PageHeader
+        title="Sketches"
+        description="Upload a photo of a whiteboard or a hand-drawn diagram. The AI proposes a diagram and asks you to confirm anything it is unsure about before it is created."
+      />
       <ErrorText>{error || list.error}</ErrorText>
       {ai.data && !ai.data.configured && (
         <p
@@ -136,10 +135,10 @@ export function SketchesPage() {
               setDragging(false);
               void upload(e.dataTransfer.files[0]);
             }}
-            className={`flex flex-col items-center gap-2 rounded-lg border-2 border-dashed p-6 text-center text-sm ${dragging ? 'border-indigo-500 bg-indigo-50' : 'border-slate-300'}`}
+            className={`flex flex-col items-center gap-2 rounded-xl border-2 border-dashed p-6 text-center text-sm sm:p-10 ${dragging ? 'border-indigo-500 bg-indigo-50' : 'border-slate-300 bg-slate-50/50'}`}
           >
             <p>Drag an image here, or</p>
-            <label className="cursor-pointer rounded-md bg-indigo-600 px-3 py-1.5 font-medium text-white focus-within:ring-2 focus-within:ring-indigo-500 hover:bg-indigo-700">
+            <label className="inline-flex min-h-10 cursor-pointer items-center rounded-lg bg-indigo-600 px-4 font-medium text-white shadow-sm focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-1 hover:bg-indigo-700">
               {busy ? 'Uploading…' : 'Choose an image'}
               <input
                 ref={input}

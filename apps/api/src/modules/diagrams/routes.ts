@@ -14,21 +14,21 @@ import {
   toDiagramDto,
 } from './service.js';
 
-const createBody = z.object({
+export const createBody = z.object({
   title: z.string().min(1).max(300),
   kind: z.enum(DIAGRAM_KINDS).optional(),
   model: z.unknown().optional(),
   // Set when the model came from an AI conversion the user reviewed.
   origin: z.enum(['ai']).optional(),
 });
-const saveBody = z.object({ model: z.unknown(), baseVersion: z.number().int().positive() });
+export const saveBody = z.object({ model: z.unknown(), baseVersion: z.number().int().positive() });
 const liveConflict = () =>
   new HttpError(
     409,
     'live_session',
     'This diagram is being edited live. Open it in the editor to make changes.',
   );
-const patchBody = z.object({
+export const patchBody = z.object({
   title: z.string().min(1).max(300).optional(),
   categoryId: z.string().nullable().optional(),
 });

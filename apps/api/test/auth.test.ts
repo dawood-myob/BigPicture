@@ -201,6 +201,37 @@ describe('user management', () => {
     ).toBe(201);
   });
 
+  it('accepts an email address as a username and signs in with it, ignoring case', async () => {
+    const a = await createCompanyWithAdmin(t, platform, 'maila');
+    const email = 'Dawood.Ali@myob.com';
+    const created = await a.admin.post('/api/users', {
+      username: email,
+      role: 'editor',
+      password: PASS,
+    });
+    expect(created.status).toBe(201);
+    expect(created.body.id).toBeTruthy();
+    const listed = await a.admin.get('/api/users');
+    expect(listed.body.users.map((u: { username: string }) => u.username)).toContain(email);
+    const login = await new Client(t.app).login('maila', 'dawood.ali@MYOB.com', PASS);
+    expect(login.status).toBe(200);
+    expect(
+      (
+        await a.admin.post('/api/users', {
+          username: 'dawood.ali@myob.com',
+          role: 'viewer',
+          password: PASS,
+        })
+      ).status,
+    ).toBe(409);
+    for (const bad of ['a b@x.com', 'x<y>@x.com', '@bad.com', 'a'.repeat(101)]) {
+      expect(
+        (await a.admin.post('/api/users', { username: bad, role: 'viewer', password: PASS }))
+          .status,
+      ).toBe(400);
+    }
+  });
+
   it('does not let a company admin touch another company', async () => {
     const a = await createCompanyWithAdmin(t, platform, 'isoa');
     const b = await createCompanyWithAdmin(t, platform, 'isob');

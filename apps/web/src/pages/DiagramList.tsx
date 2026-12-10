@@ -7,7 +7,7 @@ import { canWrite, type DiagramSummary } from '../lib/types';
 import { useResource } from '../lib/useResource';
 import { STATUS_LABEL, splitSnippet } from '../lib/workflow';
 import { useAuth } from '../auth';
-import { Badge, Button, Card, ErrorText, Field, Input, Select, Spinner } from '../ui';
+import { Badge, Button, Card, ErrorText, Field, Input, PageHeader, Select, Spinner } from '../ui';
 import { ImportCard } from './ImportCard';
 
 const statusTone = { draft: 'slate', in_review: 'amber', approved: 'green' } as const;
@@ -98,8 +98,8 @@ export function DiagramListPage() {
   const writable = canWrite(user?.role);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 p-4">
-      <h1 className="text-xl font-semibold">Diagrams</h1>
+    <div className="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
+      <PageHeader title="Diagrams" description="Create, import and find your diagrams." />
       <ErrorText>{error || res.error}</ErrorText>
       {writable && (
         <Card title="New diagram">

@@ -3,7 +3,7 @@ import { api, errorMessage } from '../lib/api';
 import type { CompanyUser, Role } from '../lib/types';
 import { useResource } from '../lib/useResource';
 import { useAuth } from '../auth';
-import { Badge, Button, Card, ErrorText, Field, Input, Select, Spinner } from '../ui';
+import { Badge, Button, Card, ErrorText, Field, Input, PageHeader, Select, Spinner } from '../ui';
 
 /** User administration for one company. Used by company admins (own company) and the platform admin (any company). */
 export function UserAdmin({ basePath }: { basePath: string }) {
@@ -182,8 +182,8 @@ export function UserAdmin({ basePath }: { basePath: string }) {
 
 export function UsersPage() {
   return (
-    <div className="mx-auto max-w-4xl space-y-4 p-4">
-      <h1 className="text-xl font-semibold">Users</h1>
+    <div className="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
+      <PageHeader title="Users" description="People in your company and what they can do." />
       <UserAdmin basePath="/api/users" />
     </div>
   );

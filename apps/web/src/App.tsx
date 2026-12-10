@@ -3,14 +3,17 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth';
 import { AccountPage, ChangePasswordPage } from './pages/Account';
 import { AiSettingsPage } from './pages/AiSettings';
+import { ApiTokensPage } from './pages/ApiTokens';
 import { AuditLogPage } from './pages/AuditLog';
 import { HistoryPage } from './pages/History';
 import { DiagramListPage } from './pages/DiagramList';
 import { EditorPage } from './pages/Editor';
-import { Layout } from './pages/Layout';
-import { LoginPage } from './pages/Login';
+import { IntegrationsPage } from './pages/Integrations';
+import { Layout } from './pages/Shell';
+import { LoginPage } from './pages/SignIn';
 import { InsightsPage } from './pages/Insights';
 import { PlatformPage } from './pages/Platform';
+import { ShareViewPage } from './pages/ShareView';
 import { SketchReviewPage } from './pages/SketchReview';
 import { SketchesPage } from './pages/Sketches';
 import { TransformPage } from './pages/Transform';
@@ -45,6 +48,8 @@ export function App() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/change-password" element={<ForcedPasswordChange />} />
+        <Route path="/s/:token" element={<ShareViewPage />} />
+        <Route path="/embed/:token" element={<ShareViewPage embed />} />
         <Route
           element={
             <Protected>
@@ -130,6 +135,22 @@ export function App() {
             element={
               <Protected roles={['superadmin']}>
                 <PlatformPage />
+              </Protected>
+            }
+          />
+          <Route
+            path="/settings/tokens"
+            element={
+              <Protected roles={['admin', 'editor', 'viewer']}>
+                <ApiTokensPage />
+              </Protected>
+            }
+          />
+          <Route
+            path="/settings/integrations"
+            element={
+              <Protected roles={['admin']}>
+                <IntegrationsPage />
               </Protected>
             }
           />

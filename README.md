@@ -2,7 +2,7 @@
 
 AI-powered web app that turns hand-drawn sketches, whiteboard photos and existing diagrams into professional, editable diagrams plus generated documentation. See [Idea.md](Idea.md) for the product vision.
 
-> Status: **Phase 6 (repository, versioning and collaboration)** on top of Phases 1-5. Later phases are listed in the project brief.
+> Status: **Phase 7 (publishing, API and integrations)** on top of Phases 1-6. Later phases are listed in the project brief.
 
 ## Repository layout
 
@@ -105,6 +105,28 @@ Open a diagram and choose **Docs & assistant**.
 - **Live collaboration:** people who open the same diagram edit it together over a WebSocket (`/api/diagrams/:id/live`, the Yjs sync protocol, `y-websocket` MIT). Others appear as coloured initials. While a diagram is live the **server is the only writer**, so REST autosave is paused and a `PUT` returns 409 `live_session`; edits are saved a moment after they are made and when the last person leaves. The server checks the session cookie, origin and role (viewers cannot write), validates every change against the diagram schema and reverts anything invalid. Undo/redo only reverts your own changes. If the connection drops the editor becomes read-only and reconnects with back-off; if live editing is unavailable it falls back to normal autosave.
   - Limitations: the live server is in-memory and **single-node** (run one API instance), and presence is not authenticated per client. A reverse proxy must pass WebSocket upgrades (see [DEPLOYMENT.md](DEPLOYMENT.md)).
 
+### What Phase 7 provides
+
+- **Share links** (editor > _Share_, admins only): public or password-protected, with an optional expiry, revocable at any time. The viewer at `/s/<token>` is read-only and shows an SVG rendering. **Embedding:** `/embed/<token>` can be placed in an `<iframe>`; the site sends `frame-ancestors 'none'` everywhere else. Restrict who may embed with `EMBED_ALLOWED_ORIGINS` (default `*`, or a comma-separated list of origins).
+- **API tokens** (**API tokens** in the menu, admins only): bearer tokens with scopes `diagrams.read`, `diagrams.write` and `comments.write`, shown once, stored hashed, revocable, at most `API_TOKEN_MAX_PER_COMPANY` (default 50) active per company. Tokens are default-deny: only routes that explicitly allow a token scope accept one. Send `Authorization: Bearer <token>`.
+- **Documented REST API:** the OpenAPI document is at `/api/openapi.json` and a browsable page at `/api/docs`.
+- **Integrations** (**Integrations** in the menu, admins only): outbound webhooks for `diagram.created`, `diagram.status_changed` and `diagram.approved`, signed with HMAC-SHA256, with a delivery log and a test button. The integration interface is in `apps/api/src/modules/integrations`, so GitHub, Confluence, Jira or Cortexa can be added as further kinds. Cortexa itself is still on hold. Webhook URLs follow the same SSRF rules as AI endpoints (DNS rebinding is only partly mitigated).
+- Limitations: editing an approved diagram returns it to draft without firing a webhook, and a token with `diagrams.write` can trigger AI routes charged to the company's key.
+
+### User interface
+
+The app is responsive: a sidebar on large screens and a menu drawer on phones, with the editor side panel becoming a bottom sheet. Usernames may be email addresses (for example `dawood.ali@myob.com`), compared case-insensitively. AI settings fetch the available models from the provider once a key is entered and offer them in a drop-down (**Refresh** reloads; _Other_ lets you type an id). Azure OpenAI cannot list deployments, so type the deployment name there.
+
+### End-to-end browser tests
+
+Playwright drives a real browser against the built app and a fake OpenAI-compatible server, on a desktop and a phone-sized screen: email sign-in, menu and overflow checks, editor layout, and sketch to diagram to Mermaid export.
+
+```sh
+pnpm build
+pnpm exec playwright install chromium   # once, or use an installed browser:
+E2E_BROWSER_CHANNEL=msedge pnpm e2e
+```
+
 ### End-to-end smoke test
 
 `scripts/smoke.mjs` drives a running instance (for example `docker compose up -d --wait app`) with a fake OpenAI-compatible server: sign-in, company, AI settings, upload, review, confirm, export (PDF and SVG), import, conversion, then tags, named versions, search, review workflow, comments, audit and the live WebSocket. Start the app with `AI_ALLOW_PRIVATE_ENDPOINTS=true`, then:
@@ -140,6 +162,7 @@ BASE_URL=http://localhost:3000 node scripts/smoke.mjs
 | `pnpm typecheck`    | TypeScript strict type check          |
 | `pnpm test`         | Vitest in every workspace             |
 | `pnpm build`        | Build all apps and packages           |
+| `pnpm e2e`          | Browser tests (build first)           |
 
 CI (`.github/workflows/ci.yml`) runs lint, format check, typecheck, test and build.
 

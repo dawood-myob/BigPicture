@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { api, errorMessage } from '../lib/api';
 import type { AuditEntry } from '../lib/repoTypes';
 import { describeAudit } from '../lib/workflow';
-import { Button, Card, ErrorText, Field, Input, Select } from '../ui';
+import { Button, Card, ErrorText, Field, Input, PageHeader, Select } from '../ui';
 
 const GROUPS = [
   { value: '', label: 'Everything' },
@@ -53,8 +53,8 @@ export function AuditLogPage() {
   }, [load]);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 p-4">
-      <h1 className="text-xl font-semibold">Audit log</h1>
+    <div className="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
+      <PageHeader title="Audit log" description="Who changed what, and when." />
       <Card>
         <div className="flex flex-wrap items-end gap-3">
           <Field label="What">

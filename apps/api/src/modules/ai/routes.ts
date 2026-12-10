@@ -3,9 +3,11 @@ import { z } from 'zod';
 import { PROVIDER_IDS } from '@bigpicture/llm';
 import { notFound } from '../../lib/errors.js';
 import { companyUser, guard, parse } from '../../lib/http.js';
+import { RateLimiter } from '../../lib/ratelimit.js';
 import {
   aiStatus,
   deleteProvider,
+  listProviderModels,
   listProviders,
   saveProvider,
   setDefaultProvider,
@@ -26,6 +28,13 @@ const usageQuery = z.object({ days: z.coerce.number().int().min(1).max(365).defa
 
 export function aiRoutes(app: FastifyInstance): void {
   const { ctx } = app;
+  // Looking up models costs no tokens, but it still calls another server, so keep it modest.
+  const modelLookups = new RateLimiter(
+    20,
+    60_000,
+    Date.now,
+    'Too many model lookups; try again in a minute',
+  );
 
   // Any signed-in user can see whether AI features are available.
   app.get('/api/ai/status', { preHandler: guard('diagrams.read') }, async (request) =>
@@ -65,6 +74,22 @@ export function aiRoutes(app: FastifyInstance): void {
       const me = companyUser(request);
       const { provider } = parse(providerParam, request.params);
       return testProvider(ctx, me, provider, parse(settingsBody, request.body ?? {}));
+    },
+  );
+
+  app.post(
+    '/api/ai/providers/:provider/models',
+    { preHandler: guard('settings.manage') },
+    async (request) => {
+      const me = companyUser(request);
+      const { provider } = parse(providerParam, request.params);
+      modelLookups.consume(me.companyId);
+      return listProviderModels(
+        ctx,
+        me.companyId,
+        provider,
+        parse(settingsBody, request.body ?? {}),
+      );
     },
   );
 

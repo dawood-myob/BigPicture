@@ -49,7 +49,13 @@ export async function request<T>(
     const err = (
       data as { error?: { code?: string; message?: string; details?: unknown } } | undefined
     )?.error;
-    if (res.status === 401 && !path.startsWith('/api/auth/login')) onUnauthorized?.();
+    // A share link's own 401 (password needed) is not a session problem.
+    if (
+      res.status === 401 &&
+      !path.startsWith('/api/auth/login') &&
+      !path.startsWith('/api/share/')
+    )
+      onUnauthorized?.();
     throw new ApiError(
       res.status,
       err?.code ?? 'error',

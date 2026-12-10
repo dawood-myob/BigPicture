@@ -24,7 +24,7 @@ interface VersionRow {
 }
 
 const versionParam = z.coerce.number().int().positive();
-const labelBody = z.object({ label: z.string().trim().min(1).max(120) });
+export const labelBody = z.object({ label: z.string().trim().min(1).max(120) });
 const diffQuery = z.object({ to: z.string().max(20).optional() });
 const auditQuery = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(50),

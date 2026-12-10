@@ -4,12 +4,14 @@ import {
   PROVIDER_INFO,
   createProvider,
   estimateCostUsd,
+  listModels,
   testConnection,
   validateSettings,
   type CompletionRequest,
   type CompletionResult,
   type ConnectionTestResult,
   type LLMProvider,
+  type ModelList,
   type ProviderId,
   type ProviderSettings,
 } from '@bigpicture/llm';
@@ -398,6 +400,31 @@ export async function testProvider(
       }
     },
   });
+}
+
+/**
+ * Lists the models a provider offers, using the key and endpoint from the form or, when the form
+ * leaves them blank, the saved ones. Falls back to suggestions and never exposes the key.
+ */
+export async function listProviderModels(
+  ctx: AppContext,
+  companyId: string,
+  provider: ProviderId,
+  overrides: ProviderSettingsInput,
+): Promise<ModelList> {
+  const row = await ctx.db.one<ProviderRow>(
+    'SELECT * FROM ai_providers WHERE company_id = $1 AND provider = $2',
+    [companyId, provider],
+  );
+  const stored = row ? rowToSettings(ctx, row) : undefined;
+  return listModels(
+    {
+      provider,
+      apiKey: overrides.apiKey?.trim() || stored?.apiKey,
+      endpoint: overrides.endpoint?.trim() || stored?.endpoint,
+    },
+    llmOptions(ctx),
+  );
 }
 
 interface UsageRow {

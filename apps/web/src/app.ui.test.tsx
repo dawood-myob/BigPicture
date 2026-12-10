@@ -5,7 +5,8 @@ import { addNode, emptyDiagram } from '@bigpicture/diagram-model';
 import { App } from './App';
 import { AuthProvider } from './auth';
 import { Inspector } from './editor/Inspector';
-import { LoginPage } from './pages/Login';
+import { LoginPage } from './pages/SignIn';
+import { EmptyState, PageHeader } from './ui';
 
 describe('App', () => {
   it('shows a loading state while checking the session', () => {
@@ -29,6 +30,36 @@ describe('App', () => {
     expect(html).toContain('Company');
     expect(html).toContain('Username');
     expect(html).toContain('Password');
+  });
+
+  it('lets people sign in with an email address without the phone changing it', () => {
+    const html = renderToString(
+      <StaticRouter location="/login">
+        <AuthProvider>
+          <LoginPage />
+        </AuthProvider>
+      </StaticRouter>,
+    );
+    expect(html).toContain('Username or email');
+    expect(html).toContain('autoCapitalize="none"');
+    expect(html).toContain('inputMode="email"');
+    expect(html).toContain('Show password');
+  });
+});
+
+describe('page building blocks', () => {
+  it('renders a page header and an empty state', () => {
+    const html = renderToString(
+      <>
+        <PageHeader title="Users" description="People in your company" actions={<b>Act</b>} />
+        <EmptyState title="Nothing yet">Add one to begin</EmptyState>
+      </>,
+    );
+    expect(html).toContain('<h1');
+    expect(html).toContain('People in your company');
+    expect(html).toContain('Act');
+    expect(html).toContain('Nothing yet');
+    expect(html).toContain('Add one to begin');
   });
 });
 

@@ -5,7 +5,7 @@ export type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
 export interface PostOptions {
   fetch: FetchLike;
   headers: Record<string, string>;
-  body: unknown;
+  body?: unknown;
   signal?: AbortSignal | undefined;
   timeoutMs: number;
   /** Secrets that must never appear in error messages. */
@@ -36,17 +36,18 @@ function providerMessage(body: unknown): string | undefined {
   return undefined;
 }
 
-/** POSTs JSON and returns the parsed JSON body, mapping failures to LLMError. */
-export async function postJson(url: string, opts: PostOptions): Promise<unknown> {
+/** Sends a JSON request and returns the parsed JSON body, mapping failures to LLMError. */
+async function sendJson(method: 'GET' | 'POST', url: string, opts: PostOptions): Promise<unknown> {
   const secrets = opts.secrets ?? [];
   const timeout = AbortSignal.timeout(opts.timeoutMs);
   const signal = opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout;
   let res: Response;
   try {
     res = await opts.fetch(url, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', ...opts.headers },
-      body: JSON.stringify(opts.body),
+      method,
+      headers:
+        method === 'POST' ? { 'content-type': 'application/json', ...opts.headers } : opts.headers,
+      ...(method === 'POST' ? { body: JSON.stringify(opts.body) } : {}),
       signal,
       // Never follow redirects: they could carry credentials to another host.
       redirect: 'error',
@@ -76,5 +77,13 @@ export async function postJson(url: string, opts: PostOptions): Promise<unknown>
   if (parsed === undefined) throw new LLMError('server', 'The provider returned an empty reply');
   return parsed;
 }
+
+/** POSTs JSON and returns the parsed JSON body, mapping failures to LLMError. */
+export const postJson = (url: string, opts: PostOptions): Promise<unknown> =>
+  sendJson('POST', url, opts);
+
+/** GETs JSON (for example a model list), mapping failures to LLMError. */
+export const getJson = (url: string, opts: Omit<PostOptions, 'body'>): Promise<unknown> =>
+  sendJson('GET', url, opts);
 
 export const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);

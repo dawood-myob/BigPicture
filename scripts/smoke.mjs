@@ -224,6 +224,75 @@ try {
   const audit = await admin.call('GET', `/api/diagrams/${diagramId}/audit`);
   check('audit trail has entries', audit.body.entries?.length > 0);
 
+  // Phase 7: API tokens, OpenAPI, share links, webhooks
+  const spec = await fetch(`${BASE}/api/openapi.json`);
+  const specJson = await spec.json();
+  check(
+    'OpenAPI document is served',
+    spec.status === 200 && specJson.openapi?.startsWith('3.') && specJson.paths?.['/api/diagrams'],
+  );
+  const tokenRes = await admin.call('POST', '/api/tokens', {
+    name: 'Smoke token',
+    scopes: ['diagrams.read'],
+    expiresInDays: 1,
+  });
+  const secret = tokenRes.body.token?.secret;
+  check('API token created', tokenRes.status === 201 && /^bpt_/.test(secret ?? ''));
+  const bearer = (path, method = 'GET', body) =>
+    fetch(BASE + path, {
+      method,
+      headers: {
+        authorization: `Bearer ${secret}`,
+        ...(body ? { 'content-type': 'application/json' } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  check('token can read diagrams', (await bearer('/api/diagrams')).status === 200);
+  check(
+    'token without write scope cannot create',
+    (await bearer('/api/diagrams', 'POST', { title: 'x' })).status === 403,
+  );
+  check('token cannot manage tokens', (await bearer('/api/tokens')).status === 403);
+
+  const link = await admin.call('POST', `/api/diagrams/${diagramId}/shares`, {
+    access: 'public',
+    expiresInDays: 1,
+  });
+  const shareToken = link.body.share?.token;
+  check(
+    'share link created',
+    link.status === 201 && Boolean(shareToken),
+    JSON.stringify(link.body),
+  );
+  const anon = new Session();
+  const opened = await anon.call('POST', `/api/share/${shareToken}/open`, {});
+  check(
+    'share link opens without signing in',
+    opened.status === 200 && opened.body.diagram?.model?.nodes?.length > 0,
+    JSON.stringify(opened.body).slice(0, 200),
+  );
+  const embed = await fetch(`${BASE}/embed/${shareToken}`);
+  check(
+    'embed page may be framed',
+    !/frame-ancestors 'none'/.test(embed.headers.get('content-security-policy') ?? ''),
+  );
+  await admin.call('DELETE', `/api/diagrams/${diagramId}/shares/${link.body.share?.id}`);
+  check(
+    'revoked share link stops working',
+    (await anon.call('POST', `/api/share/${shareToken}/open`, {})).status === 404,
+  );
+
+  const hook = await admin.call('POST', '/api/integrations', {
+    kind: 'webhook',
+    name: 'Smoke hook',
+    config: { url: FAKE_URL },
+    events: ['diagram.created'],
+  });
+  check('webhook added', hook.status === 201 && /^whsec_/.test(hook.body.secret ?? ''));
+  const ping = await admin.call('POST', `/api/integrations/${hook.body.integration?.id}/test`);
+  check('webhook ping delivered', ping.body.result?.ok === true, JSON.stringify(ping.body));
+  await admin.call('DELETE', `/api/integrations/${hook.body.integration?.id}`);
+
   const wsUrl = `${BASE.replace(/^http/, 'ws')}/api/diagrams/${diagramId}/live`;
   const origin = new URL(BASE).origin;
   const signedOut = await new Promise((resolve) => {

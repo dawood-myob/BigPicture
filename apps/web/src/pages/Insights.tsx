@@ -12,7 +12,7 @@ import {
   type DocSummary,
 } from '../lib/types';
 import { useResource } from '../lib/useResource';
-import { Badge, Button, ErrorText, Spinner } from '../ui';
+import { Badge, Button, ErrorText, PageHeader, Spinner } from '../ui';
 
 export const ASSISTANT_ACTIONS: { action: ChatAction; label: string }[] = [
   { action: 'explain', label: 'Explain' },
@@ -296,15 +296,19 @@ export function InsightsPage() {
     ['assistant', 'Design assistant'],
   ] as const;
   return (
-    <div className="mx-auto max-w-7xl space-y-3 p-4">
-      <div>
+    <div className="mx-auto max-w-7xl space-y-3 p-4 sm:p-6">
+      <div className="space-y-2">
         <Link to={`/diagrams/${id}`} className="text-sm text-indigo-700 hover:underline">
           ← Back to the diagram
         </Link>
-        <h1 className="text-xl font-semibold">{diagram.data?.title ?? 'Diagram'}</h1>
+        <PageHeader title={diagram.data?.title ?? 'Diagram'} />
       </div>
       <ErrorText>{diagram.error}</ErrorText>
-      <div role="tablist" aria-label="Insights" className="flex gap-1 border-b border-slate-200">
+      <div
+        role="tablist"
+        aria-label="Insights"
+        className="flex gap-1 overflow-x-auto border-b border-slate-200"
+      >
         {tabs.map(([key, label]) => (
           <button
             key={key}

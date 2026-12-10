@@ -8,7 +8,7 @@ import { companyUser, guard, parse } from '../../lib/http.js';
 import { createDiagram } from '../diagrams/service.js';
 import { exportDiagram, importDiagramText, proposeTransform, transformBody } from './service.js';
 
-const importBody = z.object({
+export const importBody = z.object({
   format: z.enum(IMPORT_FORMATS.map((f) => f.id) as [string, ...string[]]),
   content: z.string().min(1).max(2_000_000),
   title: z.string().min(1).max(300).optional(),

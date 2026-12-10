@@ -91,6 +91,10 @@ Run **one** API instance: the live editing server and the inline queue (when no 
 
 Keep the proxy body limit a little above `MAX_UPLOAD_MB` (default 10).
 
+Proxy **every** path to the app, including `/s/*` (share links), `/embed/*` (iframe embedding) and `/api/docs` (API documentation). Do not add your own `X-Frame-Options` or `frame-ancestors` header at the proxy: the app sets them, and `/embed/*` is deliberately framable. Use `EMBED_ALLOWED_ORIGINS` (for example `https://wiki.example.com,https://intranet.example.com`) to limit who may embed; the default `*` allows any site to frame a link you chose to share.
+
+Webhook integrations call out from the app. Private and loopback targets are refused unless `AI_ALLOW_PRIVATE_ENDPOINTS=true`.
+
 ## 5. First use
 
 1. Open `https://bigpicture.appitome.au`, leave **Company** empty, and sign in as `ADMIN_USERNAME` with `ADMIN_PASSWORD`. You are asked to set a new password.

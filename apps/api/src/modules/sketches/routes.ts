@@ -15,7 +15,7 @@ import {
 import { toDiagramDto } from '../diagrams/service.js';
 
 const uploadQuery = z.object({ title: z.string().trim().min(1).max(300).optional() });
-const confirmBody = z.object({ model: z.unknown() });
+export const confirmBody = z.object({ model: z.unknown() });
 
 export function sketchRoutes(app: FastifyInstance): void {
   const { ctx } = app;

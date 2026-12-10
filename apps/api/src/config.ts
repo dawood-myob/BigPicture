@@ -34,6 +34,19 @@ const envSchema = z.object({
   AI_RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(30),
   AI_ALLOW_PRIVATE_ENDPOINTS: bool,
   API_TOKEN_MAX_PER_COMPANY: z.coerce.number().int().positive().default(50),
+  // Who may put /embed/<link> in an iframe: "*" or a comma-separated list of origins.
+  EMBED_ALLOWED_ORIGINS: z
+    .string()
+    .default('*')
+    .refine(
+      (v) =>
+        v
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .every((s) => s === '*' || /^https?:\/\/[^\s;,'"]+$/.test(s)),
+      'must be "*" or comma-separated http(s) origins',
+    ),
 });
 
 export type AppConfig = z.infer<typeof envSchema>;

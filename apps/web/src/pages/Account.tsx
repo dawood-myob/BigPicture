@@ -4,7 +4,7 @@ import { useAuth } from '../auth';
 import { api, errorMessage } from '../lib/api';
 import type { LinkedAccount, User } from '../lib/types';
 import { useResource } from '../lib/useResource';
-import { Badge, Button, Card, ErrorText, Field, Input } from '../ui';
+import { Badge, Button, Card, ErrorText, Field, Input, PageHeader } from '../ui';
 
 export function PasswordForm({ forced }: { forced?: boolean }) {
   const { refresh } = useAuth();
@@ -199,8 +199,11 @@ function LinkedAccounts() {
 export function AccountPage() {
   const { user } = useAuth();
   return (
-    <div className="mx-auto max-w-2xl space-y-4 p-4">
-      <h1 className="text-xl font-semibold">My account</h1>
+    <div className="mx-auto max-w-2xl space-y-4 p-4 sm:p-6">
+      <PageHeader
+        title="My account"
+        description="Your sign-in details and linked company accounts."
+      />
       <Card title="Profile">
         <dl className="grid grid-cols-[8rem_1fr] gap-y-1 text-sm">
           <dt className="text-slate-500">Name</dt>

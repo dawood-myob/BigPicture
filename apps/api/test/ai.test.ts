@@ -27,8 +27,13 @@ const fakeFetch: FetchLike = (url, init) => {
   seen.push({
     url,
     headers: init.headers as Record<string, string>,
-    body: JSON.parse(String(init.body)),
+    body: init.body ? JSON.parse(String(init.body)) : undefined,
   });
+  if (init.method === 'GET' && url.endsWith('/v1/models')) {
+    return Promise.resolve(
+      new Response(JSON.stringify({ data: [{ id: 'gpt-4o', created: 2 }, { id: 'whisper-1' }] })),
+    );
+  }
   const reply = nextReplies.shift() ?? {
     json: {
       model: 'gpt-4o-2024-08-06',
@@ -178,6 +183,29 @@ describe('AI provider settings', () => {
       [companyId, 'openai'],
     );
     expect(stillSaved?.key_hint).toBe('…7890');
+  });
+
+  it('lists models using the saved key, or an unsaved one, for admins only', async () => {
+    seen.length = 0;
+    const saved = await admin.post('/api/ai/providers/openai/models', {});
+    expect(saved.status).toBe(200);
+    expect(saved.body).toMatchObject({
+      source: 'live',
+      models: [{ id: 'gpt-4o', label: 'gpt-4o' }],
+    });
+    expect(seen[0]?.headers.authorization).toBe(`Bearer ${KEY}`);
+    expect(JSON.stringify(saved.body)).not.toContain(KEY);
+
+    seen.length = 0;
+    await admin.post('/api/ai/providers/openai/models', { apiKey: 'sk-unsaved-key-99999' });
+    expect(seen[0]?.headers.authorization).toBe('Bearer sk-unsaved-key-99999');
+
+    expect((await editor.post('/api/ai/providers/openai/models', {})).status).toBe(403);
+    // Another company has no saved key, so it gets suggestions without any call.
+    seen.length = 0;
+    const none = await other.post('/api/ai/providers/openai/models', {});
+    expect(none.body.source).toBe('suggested');
+    expect(seen).toHaveLength(0);
   });
 
   it('reports missing configuration in the test endpoint without calling the provider', async () => {

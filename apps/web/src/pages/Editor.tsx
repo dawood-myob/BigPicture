@@ -21,6 +21,7 @@ import { ExportMenu } from '../editor/ExportMenu';
 import { Inspector } from '../editor/Inspector';
 import { nodeTypes } from '../editor/nodes';
 import { ReviewBar } from '../editor/ReviewBar';
+import { SharePanel } from '../editor/SharePanel';
 import { useDiagramEditor } from '../editor/useDiagramEditor';
 import { useLiveSession } from '../editor/useLiveSession';
 import type { Peer } from '../lib/live';
@@ -33,10 +34,10 @@ const SAVE_LABEL = {
   conflict: 'Conflict',
 } as const;
 
-type Panel = 'inspector' | 'comments' | 'details';
+type Panel = 'inspector' | 'comments' | 'details' | 'share';
 
 const linkClass =
-  'rounded-md px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500';
+  'rounded-lg px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500';
 
 const initials = (name: string) =>
   name
@@ -87,6 +88,7 @@ function EditorInner({
   const rest = liveStatus === 'unavailable';
   const locked = !ed.canEdit;
   const [panel, setPanel] = useState<Panel>('inspector');
+  const [sheet, setSheet] = useState(false);
   const { screenToFlowPosition, fitView } = useReactFlow();
   const wrapper = useRef<HTMLDivElement>(null);
   const { nodes, edges } = diagramToFlow(ed.diagram, ed.selection);
@@ -132,9 +134,11 @@ function EditorInner({
       <div
         role="toolbar"
         aria-label="Diagram tools"
-        className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-3 py-2"
+        className="flex flex-wrap items-center gap-1.5 border-b border-slate-200 bg-white px-3 py-2 sm:gap-2 max-sm:[&_button]:min-h-8 max-sm:[&_button]:px-2.5 max-sm:[&_button]:text-xs max-sm:[&_a]:px-2 max-sm:[&_a]:text-xs"
       >
-        <h1 className="mr-2 max-w-xs truncate text-base font-semibold">{ed.diagram.title}</h1>
+        <h1 className="mr-2 max-w-full truncate text-base font-semibold sm:max-w-xs">
+          {ed.diagram.title}
+        </h1>
         <Presence peers={live.snapshot.peers} />
         {!readOnly && (
           <>
@@ -184,7 +188,7 @@ function EditorInner({
         {!readOnly && (
           <Link
             to={`/diagrams/${dto.id}/transform`}
-            className="rounded-md px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="rounded-lg px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
           >
             Convert
           </Link>
@@ -196,10 +200,19 @@ function EditorInner({
           History
         </Link>
         <ReviewBar dto={dto} role={user?.role} live={liveStatus === 'live'} />
+        <Button
+          variant="secondary"
+          className="lg:hidden"
+          aria-expanded={sheet}
+          aria-controls="editor-side-panel"
+          onClick={() => setSheet((s) => !s)}
+        >
+          {sheet ? 'Hide panel' : 'Panel'}
+        </Button>
         <span
           role="status"
           aria-live="polite"
-          className={`ml-auto text-xs ${connectionBad ? 'text-red-600' : 'text-slate-500'}`}
+          className={`text-xs sm:ml-auto ${connectionBad ? 'text-red-600' : 'text-slate-500'}`}
         >
           {connectionText}
         </span>
@@ -236,8 +249,8 @@ function EditorInner({
           </Button>
         </div>
       )}
-      <div className="flex min-h-0 flex-1">
-        <div ref={wrapper} className="min-w-0 flex-1" aria-label="Diagram canvas">
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <div ref={wrapper} className="min-h-0 min-w-0 flex-1" aria-label="Diagram canvas">
           <ReactFlow
             nodes={nodes}
             edges={edges}
@@ -264,16 +277,21 @@ function EditorInner({
           >
             <Background gap={20} />
             <Controls />
-            <MiniMap pannable zoomable ariaLabel="Diagram overview" />
+            <MiniMap pannable zoomable ariaLabel="Diagram overview" className="hidden md:block" />
           </ReactFlow>
         </div>
-        <aside className="flex w-80 shrink-0 flex-col border-l border-slate-200 bg-white">
+        <aside
+          id="editor-side-panel"
+          aria-label="Side panel"
+          className={`${sheet ? 'flex' : 'hidden'} h-[50%] w-full shrink-0 flex-col border-t border-slate-200 bg-white shadow-pop lg:flex lg:h-auto lg:w-80 lg:border-l lg:border-t-0 lg:shadow-none`}
+        >
           <div role="tablist" aria-label="Side panel" className="flex border-b border-slate-200">
             {(
               [
                 ['inspector', 'Inspector'],
                 ['comments', 'Comments'],
                 ['details', 'Details'],
+                ...(user?.role === 'admin' ? [['share', 'Share'] as const] : []),
               ] as const
             ).map(([key, label]) => (
               <button
@@ -284,7 +302,7 @@ function EditorInner({
                 aria-selected={panel === key}
                 aria-controls={`panel-${key}`}
                 onClick={() => setPanel(key)}
-                className={`flex-1 px-2 py-2 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 ${panel === key ? 'border-b-2 border-indigo-600 text-indigo-700' : 'text-slate-600 hover:bg-slate-50'}`}
+                className={`min-h-10 flex-1 px-2 py-2 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 ${panel === key ? 'border-b-2 border-indigo-600 text-indigo-700' : 'text-slate-600 hover:bg-slate-50'}`}
               >
                 {label}
               </button>
@@ -330,6 +348,9 @@ function EditorInner({
                 editable={!locked}
                 onRename={(title) => ed.apply((d) => ({ ...d, title }))}
               />
+            )}
+            {panel === 'share' && user?.role === 'admin' && (
+              <SharePanel diagramId={dto.id} title={ed.diagram.title} />
             )}
           </div>
         </aside>

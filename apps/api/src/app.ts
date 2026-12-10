@@ -14,12 +14,17 @@ import { aiRoutes } from './modules/ai/routes.js';
 import { convertRoutes } from './modules/convert/routes.js';
 import { diagramRoutes } from './modules/diagrams/routes.js';
 import { insightRoutes } from './modules/insights/routes.js';
+import { integrationRoutes } from './modules/integrations/routes.js';
 import { LiveHub } from './modules/live/hub.js';
+import { openApiRoutes, trackRoutes } from './modules/openapi/spec.js';
 import { organiseRoutes } from './modules/repository/organise.js';
 import { reviewRoutes } from './modules/repository/review.js';
 import { versionRoutes } from './modules/repository/versions.js';
+import { shareRoutes } from './modules/share/routes.js';
 import { sketchRoutes } from './modules/sketches/routes.js';
 import { startSketchWorker } from './modules/sketches/service.js';
+import { tokenRoutes } from './modules/tokens/routes.js';
+import { authenticateToken } from './modules/tokens/service.js';
 import { userRoutes } from './modules/users/routes.js';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -59,6 +64,10 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
       request.sessionToken = token;
       request.auth = await loadSession(ctx, token);
     }
+    const bearer = /^Bearer\s+(\S+)$/i.exec(request.headers.authorization ?? '')?.[1];
+    if (!request.auth && bearer && request.url.startsWith('/api/')) {
+      request.auth = await authenticateToken(ctx, bearer);
+    }
     // Every state-changing request needs the custom header (including login); API tokens are exempt.
     if (
       !SAFE_METHODS.has(request.method) &&
@@ -69,6 +78,25 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
         throw new HttpError(403, 'csrf', 'Missing CSRF header');
       }
     }
+  });
+
+  // Embedded viewer pages may be framed by the configured origins; everything else may not be framed.
+  const embedOrigins = config.EMBED_ALLOWED_ORIGINS.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  app.addHook('onSend', async (request, reply, payload) => {
+    if (request.url.startsWith('/embed/')) {
+      const csp = String(reply.getHeader('content-security-policy') ?? '');
+      reply.header(
+        'content-security-policy',
+        csp.replace(
+          /frame-ancestors [^;]*/,
+          `frame-ancestors ${embedOrigins.join(' ') || "'none'"}`,
+        ),
+      );
+      reply.removeHeader('x-frame-options');
+    }
+    return payload;
   });
 
   app.setErrorHandler((error, request, reply) => {
@@ -104,6 +132,8 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
     await app.register(fastifyStatic, { root: resolve(config.WEB_DIST), wildcard: false });
   }
 
+  const routes = trackRoutes(app);
+  app.decorate('routeInfo', routes);
   app.get('/api/health', () => ({ status: 'ok' }));
   authRoutes(app);
   userRoutes(app);
@@ -115,6 +145,10 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
   insightRoutes(app);
   convertRoutes(app);
   sketchRoutes(app);
+  tokenRoutes(app);
+  shareRoutes(app);
+  integrationRoutes(app);
+  openApiRoutes(app, routes);
 
   await startSketchWorker(ctx);
   const live = new LiveHub(ctx);

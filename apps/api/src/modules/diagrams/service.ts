@@ -9,6 +9,7 @@ import type { Queryable } from '../../db/types.js';
 import { audit } from '../../lib/audit.js';
 import { badRequest, conflict, notFound } from '../../lib/errors.js';
 import { newId } from '../../lib/ids.js';
+import { dispatch } from '../integrations/service.js';
 
 export const AUTO_SNAPSHOT_MS = 5 * 60 * 1000;
 
@@ -119,7 +120,7 @@ export async function createDiagram(
   const model: Diagram = { ...base, title, kind: input.kind ?? base.kind };
   const id = newId();
   const now = ctx.now();
-  return ctx.db.tx(async (q) => {
+  const created = await ctx.db.tx(async (q) => {
     await q.query(
       `INSERT INTO diagrams (id, company_id, title, kind, model, created_by, created_by_name, updated_by, updated_by_name, created_at, updated_at, search_text)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$6,$7,$8,$8,$9)`,
@@ -147,6 +148,8 @@ export async function createDiagram(
     });
     return row;
   });
+  void dispatch(ctx, user.companyId, 'diagram.created', user.displayName, created);
+  return created;
 }
 
 export async function saveDiagram(

@@ -6,7 +6,7 @@ import type { AuditEntry, VersionDiff, VersionInfo } from '../lib/repoTypes';
 import { canWrite } from '../lib/types';
 import { useResource } from '../lib/useResource';
 import { describeAudit, describeChange } from '../lib/workflow';
-import { Badge, Button, Card, ErrorText, Field, Input, Spinner } from '../ui';
+import { Badge, Button, Card, ErrorText, Field, Input, PageHeader, Spinner } from '../ui';
 
 const KIND_LABEL: Record<string, string> = {
   auto: 'Automatic',
@@ -166,16 +166,18 @@ export function HistoryPage() {
   const current = res.data?.current ?? 0;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">History: {title.data ?? '…'}</h1>
-        <Link
-          to={`/diagrams/${id}`}
-          className="rounded-md px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-        >
-          Back to the diagram
-        </Link>
-      </div>
+    <div className="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
+      <PageHeader
+        title={`History: ${title.data ?? '…'}`}
+        actions={
+          <Link
+            to={`/diagrams/${id}`}
+            className="rounded-lg px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          >
+            Back to the diagram
+          </Link>
+        }
+      />
       <ErrorText>{error || res.error}</ErrorText>
       {writable && (
         <Card title="Save a named version">

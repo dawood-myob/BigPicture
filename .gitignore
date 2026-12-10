@@ -12,3 +12,5 @@ coverage/
 data/
 apps/api/data/
 ci.env
+e2e/test-results/
+e2e/.auth/

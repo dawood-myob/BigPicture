@@ -259,7 +259,81 @@ CREATE INDEX ix_diagram_comments_order ON diagram_comments (diagram_id, seq);
 `,
 };
 
-export const migrations: Migration[] = [core, ai, sketches, insights, repository, commentOrder];
+const publishing: Migration = {
+  id: 7,
+  name: 'publishing',
+  sql: `
+CREATE TABLE api_tokens (
+  id TEXT PRIMARY KEY,
+  company_id TEXT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  prefix TEXT NOT NULL,
+  scopes JSONB NOT NULL,
+  expires_at TIMESTAMPTZ,
+  last_used_at TIMESTAMPTZ,
+  revoked_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_api_tokens_company ON api_tokens (company_id, created_at DESC);
+
+CREATE TABLE share_links (
+  id TEXT PRIMARY KEY,
+  company_id TEXT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  diagram_id TEXT NOT NULL REFERENCES diagrams(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  token_enc TEXT NOT NULL,
+  access TEXT NOT NULL CHECK (access IN ('public','password')),
+  password_hash TEXT,
+  expires_at TIMESTAMPTZ,
+  revoked_at TIMESTAMPTZ,
+  created_by_name TEXT,
+  view_count INTEGER NOT NULL DEFAULT 0,
+  last_viewed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_share_links_diagram ON share_links (diagram_id, created_at DESC);
+
+CREATE TABLE integrations (
+  id TEXT PRIMARY KEY,
+  company_id TEXT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  name TEXT NOT NULL,
+  config JSONB NOT NULL DEFAULT '{}'::jsonb,
+  secret_enc TEXT,
+  events JSONB NOT NULL DEFAULT '[]'::jsonb,
+  enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  created_by_name TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_integrations_company ON integrations (company_id);
+
+CREATE TABLE integration_deliveries (
+  id BIGSERIAL PRIMARY KEY,
+  integration_id TEXT NOT NULL REFERENCES integrations(id) ON DELETE CASCADE,
+  company_id TEXT NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  event TEXT NOT NULL,
+  ok BOOLEAN NOT NULL,
+  http_status INTEGER,
+  error TEXT,
+  duration_ms INTEGER,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_integration_deliveries ON integration_deliveries (integration_id, id DESC);
+`,
+};
+
+export const migrations: Migration[] = [
+  core,
+  ai,
+  sketches,
+  insights,
+  repository,
+  commentOrder,
+  publishing,
+];
 
 export async function migrate(db: Db): Promise<number> {
   await db.exec(

@@ -51,7 +51,8 @@ export const toAuthUser = (r: UserRow): AuthUser => ({
 });
 
 const usernameKey = (u: string) => u.trim().toLowerCase();
-const USERNAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{2,49}$/;
+// Email addresses are common usernames, so '@' and '+' are allowed alongside the usual characters.
+const USERNAME_RE = /^[A-Za-z0-9][A-Za-z0-9._@+-]{2,99}$/;
 
 export async function findCompanyBySlug(q: Queryable, slug: string) {
   return q.one<{ id: string; name: string; slug: string; disabled: boolean }>(
@@ -99,7 +100,9 @@ export interface CreateUserInput {
 export async function createUser(ctx: AppContext, input: CreateUserInput, actor?: AuthUser) {
   const username = input.username.trim();
   if (!USERNAME_RE.test(username)) {
-    throw badRequest('Username must be 3-50 characters: letters, numbers, dot, dash or underscore');
+    throw badRequest(
+      'Username must be 3-100 characters: letters, numbers, and . _ - @ + (an email address works)',
+    );
   }
   const problem = passwordProblem(input.password, username);
   if (problem) throw badRequest(problem);
