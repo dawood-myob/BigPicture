@@ -20,7 +20,13 @@ const noop = () => undefined;
 describe('AmbiguityPanel', () => {
   it('lists open questions with correction controls', () => {
     const html = renderToString(
-      <AmbiguityPanel diagram={diagram} selectedId={null} readOnly={false} onSelect={noop} onAction={noop} />,
+      <AmbiguityPanel
+        diagram={diagram}
+        selectedId={null}
+        readOnly={false}
+        onSelect={noop}
+        onAction={noop}
+      />,
     );
     expect(html).toContain('To review');
     expect(html).toContain('Is this &quot;Show error&quot;?');
@@ -32,7 +38,13 @@ describe('AmbiguityPanel', () => {
 
   it('is read only for viewers', () => {
     const html = renderToString(
-      <AmbiguityPanel diagram={diagram} selectedId={null} readOnly onSelect={noop} onAction={noop} />,
+      <AmbiguityPanel
+        diagram={diagram}
+        selectedId={null}
+        readOnly
+        onSelect={noop}
+        onAction={noop}
+      />,
     );
     expect(html).toContain('Is this &quot;Show error&quot;?');
     expect(html).not.toContain('Looks right');
@@ -44,7 +56,13 @@ describe('AmbiguityPanel', () => {
       ambiguities: diagram.ambiguities.map((a) => ({ ...a, resolved: true, resolution: 'ok' })),
     };
     const html = renderToString(
-      <AmbiguityPanel diagram={done} selectedId={null} readOnly={false} onSelect={noop} onAction={noop} />,
+      <AmbiguityPanel
+        diagram={done}
+        selectedId={null}
+        readOnly={false}
+        onSelect={noop}
+        onAction={noop}
+      />,
     );
     expect(html).toContain('All confirmed');
     expect(html).toContain('Answered (');
